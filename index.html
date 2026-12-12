@@ -1,0 +1,969 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>TATIKA | Moda que te hace sentir única</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,500;0,600;0,700;1,500&family=Plus+Jakarta+Sans:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+  <style>
+    :root {
+      --bg-page: #F5EFE6;
+      --bg-surface: #FBF8F3;
+      --bg-card: #FFFFFF;
+      --gold: #9E7934;
+      --gold-dark: #74551E;
+      --text-main: #2B221B;
+      --text-muted: #6E6257;
+      --border: rgba(158, 121, 52, 0.25);
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    html { scroll-behavior: smooth; }
+
+    body {
+      font-family: 'Plus Jakarta Sans', sans-serif;
+      background-color: var(--bg-page);
+      color: var(--text-main);
+      line-height: 1.55;
+      overflow-x: hidden;
+    }
+
+    h1, h2, h3, h4, .serif {
+      font-family: 'Cormorant Garamond', serif;
+      font-weight: 600;
+    }
+
+    .top-strip {
+      background: var(--gold-dark);
+      color: #FFFDF9;
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      padding: 0.45rem 5%;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 0.5rem;
+    }
+
+    header {
+      position: sticky;
+      top: 0;
+      z-index: 40;
+      background: rgba(251, 248, 243, 0.96);
+      backdrop-filter: blur(10px);
+      border-bottom: 1px solid var(--border);
+      padding: 0.75rem 5%;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      gap: 1rem;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 0.75rem;
+      text-decoration: none;
+      color: var(--text-main);
+    }
+
+    .brand-logo-wrap {
+      width: 54px;
+      height: 54px;
+      border-radius: 50%;
+      overflow: hidden;
+      border: 1.5px solid var(--gold);
+      background: #FBF8F3;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      flex-shrink: 0;
+    }
+
+    .brand-logo-wrap svg {
+      width: 100%;
+      height: 100%;
+      display: block;
+    }
+
+    .brand-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.55rem;
+      letter-spacing: 0.14em;
+      font-weight: 700;
+      line-height: 1;
+    }
+
+    nav {
+      display: flex;
+      gap: 1.25rem;
+      flex-wrap: wrap;
+      align-items: center;
+    }
+
+    nav a {
+      text-decoration: none;
+      color: var(--text-main);
+      font-size: 0.78rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 600;
+    }
+
+    nav a:hover { color: var(--gold); }
+
+    .btn-wa-top {
+      background: var(--gold);
+      color: #fff;
+      text-decoration: none;
+      padding: 0.55rem 1.15rem;
+      border-radius: 4px;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 700;
+      white-space: nowrap;
+    }
+
+    .btn-wa-top:hover { background: var(--gold-dark); }
+
+    .hero {
+      padding: 2.5rem 5% 3rem;
+      border-bottom: 1px solid var(--border);
+    }
+
+    .hero-grid {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.05fr 0.95fr;
+      gap: 2.2rem;
+      align-items: center;
+    }
+
+    .kicker {
+      font-size: 0.74rem;
+      letter-spacing: 0.2em;
+      text-transform: uppercase;
+      color: var(--gold-dark);
+      font-weight: 700;
+      margin-bottom: 0.55rem;
+    }
+
+    .hero h1 {
+      font-size: clamp(2.4rem, 4.8vw, 3.8rem);
+      line-height: 1.05;
+      margin-bottom: 0.95rem;
+    }
+
+    .hero p.lead {
+      color: var(--text-muted);
+      font-size: 0.98rem;
+      max-width: 490px;
+      margin-bottom: 1.5rem;
+    }
+
+    .hero-btns {
+      display: flex;
+      gap: 0.8rem;
+      flex-wrap: wrap;
+    }
+
+    .btn-solid {
+      background: var(--gold);
+      color: #fff;
+      text-decoration: none;
+      border: 1px solid var(--gold);
+      padding: 0.75rem 1.4rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .btn-solid:hover { background: var(--gold-dark); border-color: var(--gold-dark); }
+
+    .btn-ghost {
+      background: transparent;
+      color: var(--text-main);
+      text-decoration: none;
+      border: 1px solid var(--gold);
+      padding: 0.75rem 1.4rem;
+      font-size: 0.78rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .hero-photo-box {
+      aspect-ratio: 4 / 5;
+      max-height: 480px;
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      overflow: hidden;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      justify-self: center;
+    }
+
+    .hero-photo-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      object-position: center top;
+      display: block;
+    }
+
+    .section {
+      max-width: 1240px;
+      margin: 0 auto;
+      padding: 3rem 5%;
+    }
+
+    .sec-header {
+      margin-bottom: 1.6rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: flex-end;
+      flex-wrap: wrap;
+      gap: 0.75rem;
+      border-bottom: 1px solid var(--border);
+      padding-bottom: 0.75rem;
+    }
+
+    .sec-header h2 {
+      font-size: clamp(1.85rem, 3.2vw, 2.5rem);
+      line-height: 1.1;
+    }
+
+    .sec-header p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .cat-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+    }
+
+    .cat-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      cursor: pointer;
+      text-align: left;
+      display: flex;
+      flex-direction: column;
+    }
+
+    .cat-img-box {
+      aspect-ratio: 4 / 5;
+      width: 100%;
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .cat-img-box img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .cat-label {
+      padding: 0.85rem 1rem;
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.35rem;
+      font-weight: 700;
+      color: var(--text-main);
+    }
+
+    .breadcrumb {
+      font-size: 0.72rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      margin-bottom: 0.5rem;
+    }
+
+    .filter-bar {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 0.9rem 1.1rem;
+      margin-bottom: 1.5rem;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 1rem;
+      align-items: center;
+      justify-content: space-between;
+    }
+
+    .filter-group {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 0.4rem;
+      align-items: center;
+    }
+
+    .filter-group-label {
+      font-size: 0.7rem;
+      letter-spacing: 0.14em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+      font-weight: 700;
+      margin-right: 0.25rem;
+    }
+
+    .chip {
+      background: #fff;
+      border: 1px solid var(--border);
+      padding: 0.35rem 0.75rem;
+      font-size: 0.78rem;
+      cursor: pointer;
+      color: var(--text-main);
+    }
+
+    .chip.active {
+      background: var(--gold);
+      color: #fff;
+      border-color: var(--gold);
+    }
+
+    .search-input {
+      padding: 0.42rem 0.8rem;
+      border: 1px solid var(--border);
+      background: #fff;
+      font-family: inherit;
+      font-size: 0.84rem;
+      min-width: 200px;
+    }
+
+    .products-grid {
+      display: grid;
+      grid-template-columns: repeat(4, 1fr);
+      gap: 1.25rem;
+    }
+
+    .prod-card {
+      background: var(--bg-card);
+      border: 1px solid var(--border);
+      display: flex;
+      flex-direction: column;
+    }
+
+    .prod-img-wrap {
+      aspect-ratio: 4 / 5;
+      width: 100%;
+      background: var(--bg-surface);
+      overflow: hidden;
+    }
+
+    .prod-img-wrap img {
+      width: 100%;
+      height: 100%;
+      object-fit: cover;
+      display: block;
+    }
+
+    .prod-body {
+      padding: 0.85rem 0.95rem 1rem;
+      display: flex;
+      flex-direction: column;
+      flex: 1;
+      gap: 0.25rem;
+    }
+
+    .prod-sku {
+      font-size: 0.7rem;
+      letter-spacing: 0.12em;
+      text-transform: uppercase;
+      color: var(--text-muted);
+    }
+
+    .prod-name {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.25rem;
+      font-weight: 700;
+      line-height: 1.15;
+    }
+
+    .prod-price-line {
+      font-size: 0.85rem;
+      color: var(--gold-dark);
+      font-weight: 700;
+      margin-top: 0.15rem;
+    }
+
+    .prod-sizes {
+      font-size: 0.78rem;
+      color: var(--text-muted);
+    }
+
+    .prod-btn {
+      margin-top: auto;
+      padding-top: 0.65rem;
+    }
+
+    .prod-btn button {
+      width: 100%;
+      background: var(--bg-surface);
+      border: 1px solid var(--gold);
+      color: var(--text-main);
+      padding: 0.45rem 0.75rem;
+      font-size: 0.75rem;
+      letter-spacing: 0.1em;
+      text-transform: uppercase;
+      font-weight: 700;
+      cursor: pointer;
+    }
+
+    .empty-grid {
+      grid-column: 1 / -1;
+      background: var(--bg-surface);
+      border: 1px dashed var(--border);
+      padding: 2.5rem 1rem;
+      text-align: center;
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    .load-more-wrap {
+      text-align: center;
+      margin-top: 1.75rem;
+    }
+
+    .info-grid {
+      display: grid;
+      grid-template-columns: repeat(3, 1fr);
+      gap: 1.25rem;
+      margin-bottom: 2rem;
+    }
+
+    .info-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      padding: 1.25rem;
+    }
+
+    .info-box h3 {
+      font-size: 1.35rem;
+      margin-bottom: 0.4rem;
+    }
+
+    .info-box p {
+      font-size: 0.86rem;
+      color: var(--text-muted);
+    }
+
+    .cta-strip {
+      background: var(--bg-surface);
+      border: 1px solid var(--gold);
+      padding: 1.75rem;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 1rem;
+    }
+
+    .cta-strip h3 {
+      font-size: 1.7rem;
+      line-height: 1.1;
+    }
+
+    .cta-strip p {
+      color: var(--text-muted);
+      font-size: 0.9rem;
+    }
+
+    footer {
+      background: var(--bg-surface);
+      border-top: 1px solid var(--border);
+      padding: 2.5rem 5%;
+      margin-top: 2rem;
+    }
+
+    .footer-grid {
+      max-width: 1240px;
+      margin: 0 auto;
+      display: grid;
+      grid-template-columns: 1.35fr 1fr 1fr;
+      gap: 2rem;
+    }
+
+    footer h4 {
+      font-family: 'Cormorant Garamond', serif;
+      font-size: 1.3rem;
+      margin-bottom: 0.65rem;
+    }
+
+    footer p {
+      font-size: 0.85rem;
+      color: var(--text-muted);
+      margin-bottom: 0.4rem;
+    }
+
+    .footer-list {
+      list-style: none;
+      display: flex;
+      flex-direction: column;
+      gap: 0.4rem;
+      font-size: 0.85rem;
+      color: var(--text-muted);
+    }
+
+    .footer-list a {
+      color: var(--text-muted);
+      text-decoration: none;
+    }
+
+    .footer-list a:hover {
+      color: var(--gold-dark);
+      text-decoration: underline;
+    }
+
+    .modal-bg {
+      position: fixed;
+      inset: 0;
+      background: rgba(43, 34, 27, 0.55);
+      display: none;
+      align-items: center;
+      justify-content: center;
+      padding: 1rem;
+      z-index: 60;
+    }
+
+    .modal-bg.open { display: flex; }
+
+    .modal-box {
+      background: var(--bg-surface);
+      border: 1px solid var(--border);
+      max-width: 680px;
+      width: 100%;
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .modal-close {
+      position: absolute;
+      top: 10px;
+      right: 10px;
+      background: #fff;
+      border: 1px solid var(--border);
+      width: 30px;
+      height: 30px;
+      cursor: pointer;
+    }
+
+    .modal-box img {
+      width: 100%;
+      height: 100%;
+      min-height: 280px;
+      object-fit: cover;
+      background: var(--bg-page);
+    }
+
+    .modal-body {
+      padding: 1.4rem;
+      display: flex;
+      flex-direction: column;
+      gap: 0.65rem;
+    }
+
+    @media (max-width: 960px) {
+      .products-grid { grid-template-columns: repeat(2, 1fr); }
+      .cat-grid, .info-grid, .footer-grid { grid-template-columns: 1fr; }
+    }
+
+    @media (max-width: 720px) {
+      nav { display: none; }
+      .hero-grid { grid-template-columns: 1fr; }
+      .modal-box { grid-template-columns: 1fr; max-height: 90vh; overflow-y: auto; }
+    }
+  </style>
+</head>
+<body>
+
+  <template id="tatika-logo-template">
+    <svg viewBox="0 0 400 400" xmlns="http://www.w3.org/2000/svg" role="img" aria-label="Logo TATIKA">
+      <circle cx="200" cy="200" r="186" fill="#FBF8F3" stroke="#8C6A2B" stroke-width="2.2" />
+      <circle cx="200" cy="200" r="175" fill="none" stroke="#8C6A2B" stroke-width="1.2" stroke-dasharray="2 7" />
+      <circle cx="200" cy="200" r="167" fill="none" stroke="#8C6A2B" stroke-width="1.5" />
+
+      <g fill="#8C6A2B">
+        <path d="M200 18 C194 30 194 40 200 48 C206 40 206 30 200 18 Z" />
+        <path d="M186 24 C174 28 168 36 172 44 C178 40 184 33 186 24 Z" />
+        <path d="M214 24 C226 28 232 36 228 44 C222 40 216 33 214 24 Z" />
+        <path d="M170 36 C158 36 150 42 152 48 C160 46 166 42 170 36 Z" />
+        <path d="M230 36 C242 36 250 42 248 48 C240 46 234 42 230 36 Z" />
+      </g>
+
+      <g fill="#8C6A2B">
+        <path d="M200 382 C194 370 194 360 200 352 C206 360 206 370 200 382 Z" />
+        <path d="M184 376 C170 374 162 366 166 358 C174 362 180 368 184 376 Z" />
+        <path d="M216 376 C230 374 238 366 234 358 C226 362 220 368 216 376 Z" />
+        <path d="M168 364 C154 366 146 360 148 353 C156 355 162 359 168 364 Z" />
+        <path d="M232 364 C246 366 254 360 252 353 C244 355 238 359 232 364 Z" />
+      </g>
+
+      <g fill="none" stroke="#8C6A2B" stroke-width="1.6" stroke-linecap="round">
+        <path d="M24 176 C14 188 14 206 24 220 C16 208 16 190 24 176 Z" />
+        <path d="M24 184 C34 180 42 184 44 190 C36 188 30 187 24 184 Z" />
+        <path d="M22 198 C34 194 44 198 46 204 C38 202 30 201 22 198 Z" />
+        <path d="M24 212 C34 210 42 214 42 220 C35 218 30 216 24 212 Z" />
+
+        <path d="M376 176 C386 188 386 206 376 220 C384 208 384 190 376 176 Z" />
+        <path d="M376 184 C366 180 358 184 356 190 C364 188 370 187 376 184 Z" />
+        <path d="M378 198 C366 194 356 198 354 204 C362 202 370 201 378 198 Z" />
+        <path d="M376 212 C366 210 358 214 358 220 C365 218 370 216 376 212 Z" />
+      </g>
+
+      <g>
+        <path d="M200 66 C184 96 182 128 200 156 C218 128 216 96 200 66 Z" fill="#8C5462" stroke="#5E4316" stroke-width="2.2" />
+        <path d="M184 154 C166 112 142 92 124 88 C128 116 144 144 174 162 Z" fill="#9E6372" stroke="#5E4316" stroke-width="2.2" />
+        <path d="M216 154 C234 112 258 92 276 88 C272 116 256 144 226 162 Z" fill="#9E6372" stroke="#5E4316" stroke-width="2.2" />
+        <path d="M168 164 C138 134 106 124 84 128 C96 152 122 168 158 174 Z" fill="#A678C4" stroke="#5E4316" stroke-width="2.2" />
+        <path d="M232 164 C262 134 294 124 316 128 C304 152 278 168 242 174 Z" fill="#A678C4" stroke="#5E4316" stroke-width="2.2" />
+
+        <path d="M138 112 L124 98 L131 93 L144 107 Z" fill="#B8863B" stroke="#5E4316" stroke-width="1.6" />
+        <path d="M124 98 C118 93 116 88 119 85 C122 83 127 86 131 93 Z" fill="#8C6A2B" stroke="#5E4316" stroke-width="1.5" />
+
+        <rect x="262" y="102" width="14" height="16" rx="1.5" transform="rotate(35 269 110)" fill="#B8863B" stroke="#5E4316" stroke-width="1.6" />
+        <path d="M273 95 L281 84 L289 90 L282 101 Z" fill="#9E4757" stroke="#5E4316" stroke-width="1.6" />
+
+        <path d="M193 92 C193 82 208 82 208 92 C208 100 200 103 200 112 L200 156" fill="none" stroke="#5E4316" stroke-width="3.4" stroke-linecap="round" />
+        <path d="M200 156 C158 166 108 178 96 186 C92 189 95 194 102 194 L298 194 C305 194 308 189 304 186 C292 178 242 166 200 156 Z" fill="none" stroke="#8C6A2B" stroke-width="3.6" stroke-linejoin="round" />
+
+        <path d="M112 202 C136 212 172 212 200 206 C228 212 264 212 288 202" fill="none" stroke="#8C6A2B" stroke-width="2.2" stroke-linecap="round" />
+        <path d="M150 208 C154 222 172 224 182 212 C188 224 212 224 218 212 C228 224 246 222 250 208" fill="none" stroke="#8C6A2B" stroke-width="2" stroke-linecap="round" />
+      </g>
+
+      <text x="200" y="274" text-anchor="middle" fill="#6E4E19" font-family="'Cormorant Garamond', Georgia, serif" font-size="60" font-weight="700" letter-spacing="5">TATIKA</text>
+      <path d="M155 278 C152 298 142 308 134 305 C128 302 130 294 136 294" fill="none" stroke="#6E4E19" stroke-width="2.8" stroke-linecap="round" />
+
+      <defs>
+        <path id="tatika-arc" d="M 56 250 A 152 152 0 0 0 344 250" />
+      </defs>
+      <text fill="#3A2E23" font-family="'Plus Jakarta Sans', sans-serif" font-size="14.5" font-weight="700" letter-spacing="2.2">
+        <textPath href="#tatika-arc" startOffset="50%" text-anchor="middle">ROPA · ACCESORIOS · MAQUILLAJE</textPath>
+      </text>
+    </svg>
+  </template>
+
+  <div class="top-strip">
+    <span>ENVÍOS A TODO EL PAÍS · RETIRO EN TIENDA</span>
+    <span>PEDIDOS POR WHATSAPP +584244207879</span>
+  </div>
+
+  <header>
+    <a href="#" class="brand">
+      <div class="brand-logo-wrap" id="header-logo"></div>
+      <span class="brand-name">TATIKA</span>
+    </a>
+    <nav>
+      <a href="#sec-hero">INICIO</a>
+      <a href="#sec-catalogo" onclick="selectCat('Ropa')">ROPA</a>
+      <a href="#sec-catalogo" onclick="selectCat('Accesorios')">ACCESORIOS</a>
+      <a href="#sec-catalogo" onclick="selectCat('Maquillaje')">MAQUILLAJE</a>
+      <a href="#sec-novedades">NOVEDADES</a>
+      <a href="#sec-contacto">CONTACTO</a>
+    </nav>
+    <a href="https://wa.me/584244207879" target="_blank" rel="noopener" class="btn-wa-top">PEDIR POR WHATSAPP</a>
+  </header>
+
+  <section class="hero" id="sec-hero">
+    <div class="hero-grid">
+      <div>
+        <div class="kicker">NUEVA COLECCIÓN</div>
+        <h1>Moda que te hace sentir única</h1>
+        <p class="lead">Ropa, accesorios y maquillaje para damas. Elige, pregunta tu talla y recibe tu pedido en casa.</p>
+        <div class="hero-btns">
+          <a href="#sec-catalogo" class="btn-solid">VER CATÁLOGO</a>
+          <a href="https://wa.me/584244207879" target="_blank" rel="noopener" class="btn-ghost">ESCRÍBENOS</a>
+        </div>
+      </div>
+      <div class="hero-photo-box" id="hero-photo-slot">
+        <img
+          src="https://images.unsplash.com/photo-1595777457583-95e059d581b8?auto=format&fit=crop&w=900&q=80"
+          alt="Modelo con vestido elegante TATIKA"
+          onerror="this.src='https://images.unsplash.com/photo-1515372039744-b8f02a3ae446?auto=format&fit=crop&w=900&q=80'"
+        />
+      </div>
+    </div>
+  </section>
+
+  <section class="section" id="sec-categorias">
+    <div class="sec-header">
+      <div>
+        <h2>Compra por categoría</h2>
+        <p>Todo lo que necesitas en un solo lugar</p>
+      </div>
+    </div>
+    <div class="cat-grid">
+      <button type="button" class="cat-card" onclick="selectCat('Ropa'); location.href='#sec-catalogo'">
+        <div class="cat-img-box" id="cat-img-ropa"></div>
+        <div class="cat-label">Ropa</div>
+      </button>
+      <button type="button" class="cat-card" onclick="selectCat('Accesorios'); location.href='#sec-catalogo'">
+        <div class="cat-img-box" id="cat-img-accesorios"></div>
+        <div class="cat-label">Accesorios</div>
+      </button>
+      <button type="button" class="cat-card" onclick="selectCat('Maquillaje'); location.href='#sec-catalogo'">
+        <div class="cat-img-box" id="cat-img-maquillaje"></div>
+        <div class="cat-label">Maquillaje</div>
+      </button>
+    </div>
+  </section>
+
+  <section class="section" id="sec-novedades">
+    <div class="sec-header">
+      <div>
+        <h2>Novedades</h2>
+        <p>Lo último que llegó a la tienda</p>
+      </div>
+    </div>
+    <div class="products-grid" id="new-arrivals-grid">
+      <div class="empty-grid">Sin artículos registrados aún.</div>
+    </div>
+  </section>
+
+  <section class="section" id="sec-catalogo">
+    <div class="sec-header">
+      <div>
+        <div class="breadcrumb">INICIO / CATÁLOGO</div>
+        <h2>Catálogo</h2>
+      </div>
+    </div>
+    <div class="filter-bar">
+      <div class="filter-group" id="cat-chips">
+        <span class="filter-group-label">Categoría</span>
+        <button type="button" class="chip active" data-cat="Todo" onclick="selectCat('Todo')">Todo</button>
+        <button type="button" class="chip" data-cat="Blusas" onclick="selectCat('Blusas')">Blusas</button>
+        <button type="button" class="chip" data-cat="Pantalones" onclick="selectCat('Pantalones')">Pantalones</button>
+        <button type="button" class="chip" data-cat="Vestidos" onclick="selectCat('Vestidos')">Vestidos</button>
+        <button type="button" class="chip" data-cat="Faldas" onclick="selectCat('Faldas')">Faldas</button>
+        <button type="button" class="chip" data-cat="Conjuntos" onclick="selectCat('Conjuntos')">Conjuntos</button>
+        <button type="button" class="chip" data-cat="Ropa" onclick="selectCat('Ropa')">Ropa</button>
+        <button type="button" class="chip" data-cat="Accesorios" onclick="selectCat('Accesorios')">Accesorios</button>
+        <button type="button" class="chip" data-cat="Maquillaje" onclick="selectCat('Maquillaje')">Maquillaje</button>
+        <button type="button" class="chip" data-cat="Velas aromáticas" onclick="selectCat('Velas aromáticas')">Velas aromáticas</button>
+      </div>
+      <div class="filter-group" id="size-chips">
+        <span class="filter-group-label">Talla</span>
+        <button type="button" class="chip active" data-size="" onclick="selectSize('')">Todas</button>
+        <button type="button" class="chip" data-size="S" onclick="selectSize('S')">S</button>
+        <button type="button" class="chip" data-size="M" onclick="selectSize('M')">M</button>
+        <button type="button" class="chip" data-size="L" onclick="selectSize('L')">L</button>
+        <button type="button" class="chip" data-size="XL" onclick="selectSize('XL')">XL</button>
+      </div>
+      <input type="search" id="search-box" class="search-input" placeholder="Buscar por código o nombre..." oninput="renderCatalog()" />
+    </div>
+    <div class="products-grid" id="catalog-grid">
+      <div class="empty-grid">Sin artículos disponibles.</div>
+    </div>
+    <div class="load-more-wrap" id="load-more-wrap" style="display:none;">
+      <button type="button" class="btn-ghost" onclick="showMoreItems()">VER MÁS PRODUCTOS</button>
+    </div>
+  </section>
+
+  <section class="section" id="sec-info">
+    <div class="info-grid">
+      <div class="info-box">
+        <h3>Envíos nacionales</h3>
+        <p>MRW, Zoom o Tealca. Retiro y entrega en tienda.</p>
+      </div>
+      <div class="info-box">
+        <h3>Formas de pago</h3>
+        <p>Pago móvil, transferencia, Zelle y efectivo.</p>
+      </div>
+      <div class="info-box">
+        <h3>Guía de tallas</h3>
+        <p>Medidas en cm en cada producto para que elijas con confianza.</p>
+      </div>
+    </div>
+    <div class="cta-strip">
+      <div>
+        <h3>¿Te gustó algo? Pídelo por WhatsApp</h3>
+        <p>Te confirmamos disponibilidad, talla y envío en el momento.</p>
+      </div>
+      <a href="https://wa.me/584244207879" target="_blank" rel="noopener" class="btn-solid">ESCRIBIR POR WHATSAPP</a>
+    </div>
+  </section>
+
+  <footer id="sec-contacto">
+    <div class="footer-grid">
+      <div>
+        <h4>TATIKA</h4>
+        <p>Moda que te hace sentir única. Ropa, accesorios y maquillaje para damas.</p>
+      </div>
+      <div>
+        <h4>Compra</h4>
+        <ul class="footer-list">
+          <li><a href="#sec-catalogo">Guía de tallas</a></li>
+          <li><a href="#sec-info">Formas de pago</a></li>
+          <li><a href="#sec-info">Envíos y entregas</a></li>
+          <li><a href="#sec-info">Cambios y devoluciones</a></li>
+        </ul>
+      </div>
+      <div>
+        <h4>Contacto y redes</h4>
+        <ul class="footer-list">
+          <li>WhatsApp: <a href="https://wa.me/584244207879" target="_blank" rel="noopener">+584244207879</a></li>
+          <li>Instagram: <a href="https://www.instagram.com/Tatika_betania_mejias/" target="_blank" rel="noopener">@Tatika_betania_mejias</a></li>
+          <li>TikTok: <a href="https://www.tiktok.com/@tatikabm" target="_blank" rel="noopener">@tatikabm</a></li>
+          <li><a href="inventario_tatika.html">Administración</a></li>
+        </ul>
+      </div>
+    </div>
+  </footer>
+
+  <div class="modal-bg" id="prod-modal" onclick="if(event.target===this) closeModal()">
+    <div class="modal-box">
+      <button type="button" class="modal-close" onclick="closeModal()">✕</button>
+      <img id="m-img" src="" alt="" />
+      <div class="modal-body">
+        <span class="prod-sku" id="m-sku"></span>
+        <h3 id="m-name" style="font-size:1.7rem; line-height:1.1;"></h3>
+        <div class="prod-price-line" id="m-price" style="font-size:1.15rem;"></div>
+        <div class="prod-sizes" id="m-sizes"></div>
+        <p id="m-notes" style="font-size:0.86rem; color:var(--text-muted);"></p>
+        <div style="margin-top:auto; padding-top:0.75rem;">
+          <a id="m-wa" href="https://wa.me/584244207879" target="_blank" rel="noopener" class="btn-solid" style="display:block; text-align:center;">PEDIR POR WHATSAPP</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script>
+    const SUPABASE_URL = 'https://oddpffjoovvlqnwwiauw.supabase.co';
+    const SUPABASE_KEY = 'sb_publishable_Vc-lbZJE3emsCYNjD0HucA_4ZqKPIx4';
+    const sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+
+    let allProducts = [];
+    let activeCat = 'Todo';
+    let activeSize = '';
+    let visibleLimit = 8;
+
+    function mountLogos() {
+      const tpl = document.getElementById('tatika-logo-template');
+      if (!tpl) return;
+      const target = document.getElementById('header-logo');
+      if (target) {
+        target.innerHTML = '';
+        target.appendChild(tpl.content.cloneNode(true));
+      }
+    }
+
+    async function loadProducts() {
+      const { data, error } = await sb
+        .from('productos_tatika')
+        .select('id,sku,nombre,categoria,subcategoria,estado,precio,stock,tallas,aromas_o_variantes,desglose_stock,imagen_url,notas,actualizado_en')
+        .order('actualizado_en', { ascending: false });
+
+      if (error) return;
+      allProducts = data || [];
+      renderNewArrivals();
+      renderCatalog();
+    }
+
+    function cardTemplate(p) {
+      const img = p.imagen_url || '';
+      const priceText = (p.precio !== undefined && p.precio !== null) ? '$' + Number(p.precio).toFixed(2) : '';
+      const sizeText = p.tallas || p.aromas_o_variantes || '';
+      return '<article class="prod-card">' +
+        '<div class="prod-img-wrap">' + (img ? '<img src="' + esc(img) + '" alt="' + esc(p.nombre) + '" loading="lazy" onerror="this.style.display=\'none\'" />' : '') + '</div>' +
+        '<div class="prod-body">' +
+          '<div class="prod-sku">' + esc(p.sku) + '</div>' +
+          '<h3 class="prod-name">' + esc(p.nombre) + '</h3>' +
+          '<div class="prod-price-line">' + esc(priceText) + '</div>' +
+          '<div class="prod-sizes">' + esc(sizeText) + '</div>' +
+          '<div class="prod-btn"><button type="button" onclick="openModal(\'' + esc(p.id) + '\')">VER</button></div>' +
+        '</div>' +
+      '</article>';
+    }
+
+    function renderNewArrivals() {
+      const g = document.getElementById('new-arrivals-grid');
+      const items = allProducts.slice(0, 4);
+      g.innerHTML = items.length ? items.map(cardTemplate).join('') : '<div class="empty-grid">Sin artículos registrados aún.</div>';
+    }
+
+    function selectCat(cat) {
+      activeCat = cat;
+      visibleLimit = 8;
+      document.querySelectorAll('#cat-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.cat === cat));
+      renderCatalog();
+    }
+
+    function selectSize(sz) {
+      activeSize = sz;
+      visibleLimit = 8;
+      document.querySelectorAll('#size-chips .chip').forEach(c => c.classList.toggle('active', c.dataset.size === sz));
+      renderCatalog();
+    }
+
+    function showMoreItems() {
+      visibleLimit += 8;
+      renderCatalog();
+    }
+
+    function renderCatalog() {
+      const g = document.getElementById('catalog-grid');
+      const q = (document.getElementById('search-box').value || '').toLowerCase().trim();
+      const filtered = allProducts.filter(p => {
+        const catOk = activeCat === 'Todo' || (p.categoria || '').toLowerCase() === activeCat.toLowerCase() || (p.subcategoria || '').toLowerCase() === activeCat.toLowerCase();
+        const sizeOk = !activeSize || (p.tallas || '').toUpperCase().includes(activeSize.toUpperCase());
+        const text = ((p.sku || '') + ' ' + (p.nombre || '') + ' ' + (p.categoria || '') + ' ' + (p.tallas || '')).toLowerCase();
+        return catOk && sizeOk && (!q || text.includes(q));
+      });
+      if (!filtered.length) {
+        g.innerHTML = '<div class="empty-grid">Sin artículos disponibles.</div>';
+        document.getElementById('load-more-wrap').style.display = 'none';
+        return;
+      }
+      g.innerHTML = filtered.slice(0, visibleLimit).map(cardTemplate).join('');
+      document.getElementById('load-more-wrap').style.display = filtered.length > visibleLimit ? '' : 'none';
+    }
+
+    function openModal(id) {
+      const p = allProducts.find(item => String(item.id) === String(id));
+      if (!p) return;
+      document.getElementById('m-img').src = p.imagen_url || '';
+      document.getElementById('m-sku').textContent = p.sku || '';
+      document.getElementById('m-name').textContent = p.nombre || '';
+      document.getElementById('m-price').textContent = '$' + Number(p.precio || 0).toFixed(2);
+      document.getElementById('m-sizes').textContent = p.tallas || p.aromas_o_variantes || '';
+      document.getElementById('m-notes').textContent = p.notas || '';
+      const text = 'Hola TATIKA, me interesa: ' + (p.nombre || '') + ' (' + (p.sku || '') + ') - $' + Number(p.precio || 0).toFixed(2);
+      document.getElementById('m-wa').href = 'https://wa.me/584244207879?text=' + encodeURIComponent(text);
+      document.getElementById('prod-modal').classList.add('open');
+    }
+
+    function closeModal() {
+      document.getElementById('prod-modal').classList.remove('open');
+    }
+
+    function esc(s) {
+      return String(s || '').replace(/[&<>"']/g, m => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[m]));
+    }
+
+    sb.channel('tatika-live-v3')
+      .on('postgres_changes', { event: '*', schema: 'public', table: 'productos_tatika' }, () => loadProducts())
+      .subscribe();
+
+    mountLogos();
+    loadProducts();
+  </script>
+</body>
+</html>

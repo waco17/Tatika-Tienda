@@ -1,0 +1,1541 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>TATIKA · Gestor de Inventario y Carga de Artículos</title>
+
+    <!-- Tipografías editoriales y modernas -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Cormorant+Garamond:ital,wght@0,400;0,500;0,600;0,700;1,400&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+
+    <!-- SDK Oficial de Supabase v2 desde CDN -->
+    <script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    colors: {
+                        marfil: '#F5EFE6',
+                        perla: '#FBF8F3',
+                        arena: '#EDE3D5',
+                        bordeSuave: '#E4D7C3',
+                        oroOscuro: '#A67C37',
+                        oro: '#C59B4E',
+                        oroClaro: '#D8B467',
+                        bronce: '#5C4426',
+                        cacao: '#3E2D18',
+                        lavanda: '#C5B4D8',
+                        malva: '#9E7BA6',
+                        rubor: '#E6C2B5',
+                        oliva: '#8F946E',
+                        whatsapp: '#25D366'
+                    },
+                    fontFamily: {
+                        serif: ['"Cormorant Garamond"', 'Georgia', 'serif'],
+                        sans: ['"Plus Jakarta Sans"', 'sans-serif'],
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        ::-webkit-scrollbar {
+            width: 8px;
+            height: 8px;
+        }
+        ::-webkit-scrollbar-track {
+            background: #F5EFE6;
+        }
+        ::-webkit-scrollbar-thumb {
+            background: #D8B467;
+            border-radius: 9999px;
+        }
+        ::-webkit-scrollbar-thumb:hover {
+            background: #A67C37;
+        }
+        .dropzone-active {
+            border-color: #A67C37 !important;
+            background-color: rgba(230, 194, 181, 0.25) !important;
+        }
+    </style>
+</head>
+<body class="bg-marfil text-cacao font-sans antialiased selection:bg-lavanda selection:text-cacao min-h-screen flex flex-col">
+
+    <!-- ENCABEZADO SUPERIOR CON EMBLEMA TATIKA Y ESTADO SUPABASE -->
+    <header class="sticky top-0 z-30 bg-perla/95 backdrop-blur-md border-b border-bordeSuave shadow-2xs">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3.5">
+            <div class="flex flex-col md:flex-row md:items-center md:justify-between gap-4">
+
+                <!-- Identidad: Emblema circular TATIKA + Título del Gestor -->
+                <div class="flex items-center gap-4">
+                    <div class="relative w-16 h-16 sm:w-20 sm:h-20 flex-shrink-0 rounded-full bg-perla border border-bordeSuave shadow-sm flex items-center justify-center overflow-hidden" title="Emblema TATIKA">
+                        <img id="customLogoImg" src="" alt="Logo TATIKA" class="hidden w-full h-full object-cover">
+
+                        <svg id="defaultLogoSvg" viewBox="0 0 200 200" class="w-full h-full" xmlns="http://www.w3.org/2000/svg">
+                            <circle cx="100" cy="100" r="93" fill="none" stroke="#C59B4E" stroke-width="1.4"/>
+                            <circle cx="100" cy="100" r="88" fill="none" stroke="#A67C37" stroke-width="0.8" stroke-dasharray="2 3"/>
+                            <path d="M100 5 C96 11, 90 12, 85 10 C90 15, 95 15, 100 11 C105 15, 110 15, 115 10 C110 12, 104 11, 100 5 Z" fill="#A67C37"/>
+                            <path d="M100 195 C96 189, 90 188, 85 190 C90 185, 95 185, 100 189 C105 185, 110 185, 115 190 C110 188, 104 189, 100 195 Z" fill="#A67C37"/>
+
+                            <path d="M100 28 C86 46, 86 72, 100 86 C114 72, 114 46, 100 28 Z" fill="#C5B4D8" stroke="#A67C37" stroke-width="1.3"/>
+                            <path d="M76 38 C64 54, 70 76, 88 86 C86 66, 82 50, 76 38 Z" fill="#9E7BA6" stroke="#A67C37" stroke-width="1.3"/>
+                            <path d="M124 38 C136 54, 130 76, 112 86 C114 66, 118 50, 124 38 Z" fill="#9E7BA6" stroke="#A67C37" stroke-width="1.3"/>
+                            <path d="M52 60 C48 76, 60 90, 82 92 C72 78, 62 68, 52 60 Z" fill="#E6C2B5" stroke="#A67C37" stroke-width="1.3"/>
+                            <path d="M148 60 C152 76, 140 90, 118 92 C128 78, 138 68, 148 60 Z" fill="#E6C2B5" stroke="#A67C37" stroke-width="1.3"/>
+
+                            <path d="M100 44 C105 44, 108 48, 108 52 C108 57, 102 59, 100 63 L100 72 L56 96 C52 98, 53 103, 58 103 L142 103 C147 103, 148 98, 144 96 L100 72" fill="none" stroke="#A67C37" stroke-width="2.1" stroke-linecap="round" stroke-linejoin="round"/>
+
+                            <path d="M44 54 L54 64 L50 68 L40 58 Z" fill="#C59B4E" stroke="#5C4426" stroke-width="0.9"/>
+                            <path d="M156 54 L146 64 L150 68 L160 58 Z" fill="#E6C2B5" stroke="#5C4426" stroke-width="0.9"/>
+
+                            <path d="M72 110 C82 106, 90 109, 96 113 C88 115, 79 115, 72 110 Z" fill="#8F946E" stroke="#5C4426" stroke-width="0.8"/>
+                            <path d="M128 110 C118 106, 110 109, 104 113 C112 115, 121 115, 128 110 Z" fill="#8F946E" stroke="#5C4426" stroke-width="0.8"/>
+
+                            <text x="100" y="138" text-anchor="middle" font-family="'Cormorant Garamond', Georgia, serif" font-size="25" font-weight="700" letter-spacing="4" fill="#5C4426">TATIKA</text>
+
+                            <path id="bottomArc" d="M 32 122 A 72 72 0 0 0 168 122" fill="none"/>
+                            <text font-family="'Plus Jakarta Sans', sans-serif" font-size="7.3" font-weight="600" letter-spacing="1.8" fill="#5C4426">
+                                <textPath href="#bottomArc" startOffset="50%" text-anchor="middle">ROPA · ACCESORIOS · MAQUILLAJE · VELAS</textPath>
+                            </text>
+                        </svg>
+                    </div>
+
+                    <div>
+                        <div class="flex flex-wrap items-center gap-2">
+                            <span class="font-serif text-2xl sm:text-3xl font-bold tracking-[0.14em] text-bronce">TATIKA</span>
+                            <span class="text-[11px] uppercase tracking-[0.16em] font-semibold px-2.5 py-0.5 rounded-full bg-lavanda/35 text-cacao border border-malva/40">
+                                Inventario
+                            </span>
+                            <span id="supabaseStatusBadge" class="inline-flex items-center gap-1.5 text-[11px] font-semibold px-3 py-0.5 rounded-full bg-marfil text-bronce border border-bordeSuave">
+                                <span id="supabaseStatusDot" class="w-2 h-2 rounded-full bg-oro animate-pulse"></span>
+                                <span id="supabaseStatusText">Conectando con Supabase...</span>
+                            </span>
+                        </div>
+                        <p class="text-xs sm:text-sm text-bronce/80 font-normal mt-0.5">
+                            Gestor de Inventario y Carga de Artículos
+                        </p>
+                    </div>
+                </div>
+
+                <!-- Botones de acción en cabecera -->
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="index.html" target="_blank" class="px-3.5 py-2 rounded-xl bg-bronce text-perla text-xs font-semibold">Ver tienda</a>
+                    <button type="button" onclick="cerrarSesion()" class="px-3.5 py-2 rounded-xl bg-perla hover:bg-arena text-cacao text-xs font-semibold border border-bordeSuave">Salir</button>
+                    <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-arena hover:bg-rubor/50 text-cacao text-xs font-semibold border border-bordeSuave transition-colors" title="Subir imagen tatika.jpg como logotipo">
+                        <svg class="w-4 h-4 text-oroOscuro" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                        </svg>
+                        <span>Logo TATIKA</span>
+                        <input type="file" id="logoUploadInput" accept="image/*" class="hidden" onchange="handleLogoUpload(event)">
+                    </label>
+
+                    <button type="button" onclick="syncFromSupabase(false)" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-perla hover:bg-arena text-cacao text-xs font-semibold border border-bordeSuave transition-colors" title="Forzar sincronización con Supabase">
+                        <svg class="w-4 h-4 text-oroOscuro" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 4v5h.582m15.356 2A8.001 8.001 0 004.582 9m0 0H9m11 11v-5h-.581m0 0a8.003 8.003 0 01-15.357-2m15.357 2H15"></path>
+                        </svg>
+                        <span>Sincronizar</span>
+                    </button>
+
+                    <button type="button" onclick="exportJSON()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-perla hover:bg-arena text-cacao text-xs font-semibold border border-bordeSuave transition-colors" title="Descargar respaldo completo en JSON">
+                        <svg class="w-4 h-4 text-oroOscuro" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-4l-4 4m0 0l-4-4m4 4V4"></path>
+                        </svg>
+                        <span>JSON</span>
+                    </button>
+
+                    <button type="button" onclick="exportCSV()" class="inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-perla hover:bg-arena text-cacao text-xs font-semibold border border-bordeSuave transition-colors" title="Descargar inventario en CSV para Excel">
+                        <svg class="w-4 h-4 text-oliva" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M9 17v-2m3 2v-4m3 4v-6m2 10H7a2 2 0 01-2-2V5a2 2 0 012-2h5.586a1 1 0 01.707.293l5.414 5.414a1 1 0 01.293.707V19a2 2 0 01-2 2z"></path>
+                        </svg>
+                        <span>CSV</span>
+                    </button>
+
+                    <label class="cursor-pointer inline-flex items-center gap-1.5 px-3.5 py-2 rounded-xl bg-perla hover:bg-arena text-cacao text-xs font-semibold border border-bordeSuave transition-colors" title="Importar respaldo JSON">
+                        <svg class="w-4 h-4 text-malva" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M4 16v1a3 3 0 003 3h10a3 3 0 003-3v-1m-4-8l-4-4m0 0L8 8m4-4v12"></path>
+                        </svg>
+                        <span>Importar</span>
+                        <input type="file" id="importJsonInput" accept="application/json,.json" class="hidden" onchange="importJSON(event)">
+                    </label>
+                </div>
+
+            </div>
+        </div>
+    </header>
+
+    <!-- CONTENIDO PRINCIPAL -->
+    <main class="flex-grow max-w-7xl w-full mx-auto px-4 sm:px-6 lg:px-8 py-6 sm:py-8 space-y-8">
+
+        <!-- 1. TARJETAS DE MÉTRICAS (KPIs EN TIEMPO REAL) -->
+        <section aria-label="Resumen de inventario" class="grid grid-cols-2 lg:grid-cols-4 gap-4 sm:gap-5">
+            <div class="bg-perla rounded-2xl p-4 sm:p-5 border border-bordeSuave shadow-2xs flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.14em] text-bronce/75 font-semibold">Total Artículos</p>
+                    <p id="kpiTotalItems" class="font-serif text-3xl sm:text-4xl font-bold text-cacao mt-1">0</p>
+                    <p class="text-[11px] text-bronce/65 mt-0.5">Referencias registradas</p>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-lavanda/35 border border-malva/40 flex items-center justify-center text-bronce flex-shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M19 11H5m14 0a2 2 0 012 2v6a2 2 0 01-2 2H5a2 2 0 01-2-2v-6a2 2 0 012-2m14 0V9a2 2 0 00-2-2M5 11V9a2 2 0 012-2m0 0V5a2 2 0 012-2h6a2 2 0 012 2v2M7 7h10"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="bg-perla rounded-2xl p-4 sm:p-5 border border-bordeSuave shadow-2xs flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.14em] text-bronce/75 font-semibold">Unidades en Stock</p>
+                    <p id="kpiTotalUnits" class="font-serif text-3xl sm:text-4xl font-bold text-cacao mt-1">0</p>
+                    <p class="text-[11px] text-oliva font-medium mt-0.5">Existencias totales</p>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-oliva/25 border border-oliva/40 flex items-center justify-center text-bronce flex-shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M20 7l-8-4-8 4m16 0l-8 4m8-4v10l-8 4m0-10L4 7m8 4v10M4 7v10l8 4"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="bg-perla rounded-2xl p-4 sm:p-5 border border-bordeSuave shadow-2xs flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.14em] text-bronce/75 font-semibold">Valor Inventario</p>
+                    <p id="kpiTotalValue" class="font-serif text-3xl sm:text-4xl font-bold text-oroOscuro mt-1">$0.00</p>
+                    <p id="kpiProfitEstimate" class="text-[11px] text-bronce/65 mt-0.5">Ganancia est.: $0.00</p>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-oroClaro/30 border border-oro/40 flex items-center justify-center text-oroOscuro flex-shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 8c-1.657 0-3 .895-3 2s1.343 2 3 2 3 .895 3 2-1.343 2-3 2m0-8c1.11 0 2.08.402 2.599 1M12 8V7m0 1v8m0 0v1m0-1c-1.11 0-2.08-.402-2.599-1M21 12a9 9 0 11-18 0 9 9 0 0118 0z"></path>
+                    </svg>
+                </div>
+            </div>
+
+            <div class="bg-perla rounded-2xl p-4 sm:p-5 border border-bordeSuave shadow-2xs flex items-center justify-between">
+                <div>
+                    <p class="text-[11px] uppercase tracking-[0.14em] text-bronce/75 font-semibold">Stock Bajo / Agotado</p>
+                    <p id="kpiLowStock" class="font-serif text-3xl sm:text-4xl font-bold text-cacao mt-1">0</p>
+                    <p class="text-[11px] text-bronce/65 mt-0.5">Requieren reposición</p>
+                </div>
+                <div class="w-11 h-11 rounded-2xl bg-rubor/50 border border-rubor flex items-center justify-center text-bronce flex-shrink-0">
+                    <svg class="w-5 h-5" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.8" d="M12 9v2m0 4h.01m-6.938 4h13.856c1.54 0 2.502-1.667 1.732-3L13.732 4c-.77-1.333-2.694-1.333-3.464 0L3.34 16c-.77 1.333.192 3 1.732 3z"></path>
+                    </svg>
+                </div>
+            </div>
+        </section>
+
+        <!-- 2. LAYOUT PRINCIPAL: FORMULARIO DE ALTA/EDICIÓN + INVENTARIO -->
+        <div class="grid grid-cols-1 xl:grid-cols-12 gap-7 items-start">
+
+            <!-- COLUMNA IZQUIERDA (5 COLS): FORMULARIO DE ALTA / EDICIÓN -->
+            <section id="formSection" class="xl:col-span-5 bg-perla rounded-3xl p-5 sm:p-6 border border-bordeSuave shadow-sm">
+                <div class="flex items-center justify-between pb-4 mb-5 border-b border-arena">
+                    <div>
+                        <span id="formBadge" class="text-[10px] uppercase tracking-[0.2em] font-bold text-oroOscuro">NUEVO REGISTRO</span>
+                        <h2 id="formTitle" class="font-serif text-2xl sm:text-3xl font-semibold text-cacao">Cargar artículo</h2>
+                    </div>
+                    <button id="cancelEditBtn" type="button" onclick="resetForm()" class="hidden text-xs font-semibold px-3 py-1.5 rounded-xl bg-arena hover:bg-rubor/50 text-cacao transition-colors">
+                        Cancelar edición
+                    </button>
+                </div>
+
+                <form id="productForm" onsubmit="handleFormSubmit(event)" class="space-y-4">
+                    <input type="hidden" id="editingId" value="">
+
+                    <!-- Carga de foto 4:5 -->
+                    <div>
+                        <label class="block text-xs uppercase tracking-wider font-semibold text-bronce mb-2">
+                            Fotografía del artículo (Formato 4:5)
+                        </label>
+
+                        <div class="grid grid-cols-1 sm:grid-cols-12 gap-3.5 items-center">
+                            <div class="sm:col-span-5 relative aspect-[4/5] w-full max-w-[165px] mx-auto sm:mx-0 rounded-2xl bg-arena border border-bordeSuave overflow-hidden shadow-2xs flex items-center justify-center">
+                                <img id="photoPreviewImg" src="" alt="Vista previa del artículo" class="hidden w-full h-full object-cover">
+                                <div id="photoPlaceholder" class="text-center p-3 text-bronce/65">
+                                    <svg class="w-7 h-7 mx-auto mb-1 text-oroOscuro" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="1.6" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z"></path>
+                                    </svg>
+                                    <span class="text-[11px] font-medium block">Vista 4:5</span>
+                                </div>
+                                <button id="clearPhotoBtn" type="button" onclick="clearPhoto()" class="hidden absolute top-1.5 right-1.5 w-6 h-6 rounded-full bg-cacao/80 text-white text-xs flex items-center justify-center hover:bg-cacao" title="Quitar foto">
+                                    ✕
+                                </button>
+                            </div>
+
+                            <div class="sm:col-span-7 space-y-2.5">
+                                <div id="dropZone" class="border-2 border-dashed border-oroClaro/70 rounded-2xl p-3.5 text-center bg-marfil/60 hover:bg-rubor/15 transition-colors cursor-pointer" onclick="document.getElementById('photoFileInput').click()">
+                                    <p class="text-xs font-semibold text-cacao">Arrastra una foto aquí</p>
+                                    <p class="text-[11px] text-bronce/70 mt-0.5">o toca para elegir desde tu móvil/PC</p>
+                                    <p class="text-[10px] text-oroOscuro mt-1">Compresión automática HTML5 4:5</p>
+                                </div>
+
+                                <input type="file" id="photoFileInput" accept="image/*" class="hidden" onchange="handlePhotoFileChange(event)">
+
+                                <div class="flex gap-2">
+                                    <label class="flex-1 cursor-pointer text-center py-2 px-2.5 rounded-xl bg-arena hover:bg-oroClaro/30 text-[11px] font-semibold text-cacao border border-bordeSuave transition-colors">
+                                        📁 Galería
+                                        <input type="file" accept="image/*" class="hidden" onchange="handlePhotoFileChange(event)">
+                                    </label>
+                                    <label class="flex-1 cursor-pointer text-center py-2 px-2.5 rounded-xl bg-arena hover:bg-oroClaro/30 text-[11px] font-semibold text-cacao border border-bordeSuave transition-colors">
+                                        📷 Cámara
+                                        <input type="file" accept="image/*" capture="environment" class="hidden" onchange="handlePhotoFileChange(event)">
+                                    </label>
+                                </div>
+
+                                <input type="url" id="photoUrlInput" placeholder="O pega una URL de imagen (https://...)" onchange="handlePhotoUrlChange(this.value)" class="w-full px-3 py-2 rounded-xl bg-marfil border border-bordeSuave text-xs text-cacao placeholder:text-bronce/50 focus:outline-none focus:border-oroOscuro">
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- SKU / Código + Botón Auto-generar -->
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-5">
+                            <label for="skuInput" class="block text-xs uppercase tracking-wider font-semibold text-bronce mb-1">
+                                Código / SKU *
+                            </label>
+                            <div class="flex gap-1.5">
+                                <input type="text" id="skuInput" required placeholder="BL-001" class="w-full px-3 py-2.5 rounded-xl bg-marfil border border-bordeSuave text-sm font-semibold text-cacao uppercase focus:outline-none focus:border-oroOscuro">
+                                <button type="button" onclick="autoGenerateSKU()" class="px-2.5 py-2 rounded-xl bg-arena hover:bg-oroClaro/35 text-xs font-bold text-oroOscuro border border-bordeSuave transition-colors" title="Generar SKU automático (BL-, VE-, PA-, AC-, MQ-, VA-)">
+                                    Auto
+                                </button>
+                            </div>
+                        </div>
+
+                        <div class="sm:col-span-7">
+                            <label for="nameInput" class="block text-xs uppercase tracking-wider font-semibold text-bronce mb-1">
+                                Nombre del artículo *
+                            </label>
+                            <input type="text" id="nameInput" required placeholder="Ej. Blusa satinada champagne" class="w-full px-3.5 py-2.5 rounded-xl bg-marfil border border-bordeSuave text-sm text-cacao placeholder:text-bronce/50 focus:outline-none focus:border-oroOscuro">
+                        </div>
+                    </div>
+
+                    <!-- Categoría, Subcategoría y Estado -->
+                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3">
+                        <div>
+                            <label for="categorySelect" class="block text-xs uppercase tracking-wider font-semibold text-bronce mb-1">
+                                Categoría *
+                            </label>
+                            <select id="categorySelect" onchange="handleCategoryChange()" class="w-full px-3 py-2.5 rounded-xl bg-marfil border border-bordeSuave text-sm text-cacao focus:outline-none focus:border-oroOscuro">
+                                <option value="Ropa">Ropa</option>
+                                <option value="Accesorios">Accesorios</option>
+                                <option value="Maquillaje">Maquillaje</option>
+                                <option value="Velas aromáticas">Velas aromáticas</option>
+                            </select>
+                        </div>
+
+                        <div>
+                            <label for="subcategoryInput" class="block text-xs uppercase tracking-wider font-semibold text-bronce mb-1">
+                                Subcategoría
+                            </label>
+                            <input type="text" id="subcategoryInput" list="subcategorySuggestions" oninput="handleSubcategoryInput()" placeholder="Ej. Blusas" class="w-full px-3 py-2.5 rounded-xl bg-marfil border border-bordeSuave text-sm text-cacao placeholder:text-bronce/50 focus:outline-none focus:border-oroOscuro">
+                            <datalist id="subcategorySuggestions"></datalist>
+                        </div>
+
+                        <div>
+                            <label for="statusSelect" class="block text-xs uppercase tracking-wider font-semibold text-bronce mb-1">
+                                Estado
+                            </label>
+                            <select id="statusSelect" class="w-full px-3 py-2.5 rounded-xl bg-marfil border border-bordeSuave text-sm text-cacao focus:outline-none focus:border-oroOscuro">
+                                <option value="Disponible">Disponible</option>
+                                <option value="Nuevo ingreso">Nuevo ingreso</option>
+                                <option value="Pocas unidades">Pocas unidades</option>
+                                <option value="Agotado">Agotado</option>
+                            </select>
+                        </div>
+                    </div>
+
+                    <!-- Precio de venta, Costo unitario y Margen estimado -->
+                    <div class="grid grid-cols-3 gap-3 bg-marfil/70 p-3.5 rounded-2xl border border-bordeSuave">
+                        <div>
+                            <label for="priceInput" class="block text-[11px] uppercase tracking-wider font-semibold text-bronce mb-1">
+                                Precio venta ($) *
+                            </label>
+                            <input type="number" id="priceInput" step="0.01" min="0" required placeholder="24.00" oninput="updateMarginPreview()" class="w-full px-3 py-2 rounded-xl bg-perla border border-bordeSuave text-sm font-semibold text-cacao focus:outline-none focus:border-oroOscuro">
+                        </div>
+
+                        <div>
+                            <label for="costInput" class="block text-[11px] uppercase tracking-wider font-semibold text-bronce mb-1">
+                                Costo unit. ($)
+                            </label>
+                            <input type="number" id="costInput" step="0.01" min="0" placeholder="12.00" oninput="updateMarginPreview()" class="w-full px-3 py-2 rounded-xl bg-perla border border-bordeSuave text-sm text-cacao focus:outline-none focus:border-oroOscuro">
+                        </div>
+
+                        <div class="flex flex-col justify-center">
+                            <span class="text-[11px] uppercase tracking-wider font-semibold text-bronce/75 mb-1">Margen est.</span>
+                            <span id="marginPreview" class="text-sm font-bold text-oliva">—</span>
+                        </div>
+                    </div>
+
+                    <!-- Gestión de Tallas / Variantes / Aromas y Stock -->
+                    <div class="bg-marfil/70 p-4 rounded-2xl border border-bordeSuave space-y-3">
+                        <div class="flex items-center justify-between">
+                            <label class="text-xs uppercase tracking-wider font-semibold text-bronce">
+                                Tallas / Aromas / Variantes y Stock
+                            </label>
+                            <span class="text-xs font-bold text-cacao bg-perla px-2.5 py-1 rounded-lg border border-bordeSuave">
+                                Total: <span id="calculatedTotalStock">0</span> uds
+                            </span>
+                        </div>
+
+                        <div class="flex flex-wrap gap-2 text-xs">
+                            <button type="button" id="modeSizesBtn" onclick="setVariantMode('tallas')" class="px-3 py-1.5 rounded-lg font-semibold bg-bronce text-perla transition-colors">
+                                Tallas (S, M, L, XL)
+                            </button>
+                            <button type="button" id="modeSingleBtn" onclick="setVariantMode('unica')" class="px-3 py-1.5 rounded-lg font-semibold bg-perla text-cacao border border-bordeSuave hover:bg-arena transition-colors">
+                                Talla Única
+                            </button>
+                            <button type="button" id="modeCustomBtn" onclick="setVariantMode('variantes')" class="px-3 py-1.5 rounded-lg font-semibold bg-perla text-cacao border border-bordeSuave hover:bg-arena transition-colors">
+                                Aromas / Tonos / Variantes
+                            </button>
+                        </div>
+
+                        <div id="variantsContainer" class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1"></div>
+
+                        <div id="customVariantAddRow" class="hidden space-y-2 pt-1">
+                            <div class="flex gap-2">
+                                <input type="text" id="newVariantName" placeholder="Ej. Vainilla & Ámbar o Lavanda & Loto" class="flex-1 px-3 py-2 rounded-xl bg-perla border border-bordeSuave text-xs text-cacao focus:outline-none focus:border-oroOscuro">
+                                <button type="button" onclick="addCustomVariant()" class="px-3.5 py-2 rounded-xl bg-oroOscuro hover:bg-bronce text-white text-xs font-semibold transition-colors">
+                                    + Agregar
+                                </button>
+                            </div>
+                            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                                <span class="text-bronce/70">Sugerencias:</span>
+                                <button type="button" onclick="quickAddVariantLabel('Vainilla & Ámbar')" class="px-2 py-0.5 rounded-md bg-perla border border-bordeSuave hover:bg-arena text-cacao">+ Vainilla & Ámbar</button>
+                                <button type="button" onclick="quickAddVariantLabel('Lavanda & Loto')" class="px-2 py-0.5 rounded-md bg-perla border border-bordeSuave hover:bg-arena text-cacao">+ Lavanda & Loto</button>
+                                <button type="button" onclick="quickAddVariantLabel('Salvia & Cedro')" class="px-2 py-0.5 rounded-md bg-perla border border-bordeSuave hover:bg-arena text-cacao">+ Salvia & Cedro</button>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Notas / Detalles -->
+                    <div>
+                        <label for="notesInput" class="block text-xs uppercase tracking-wider font-semibold text-bronce mb-1">
+                            Notas / Detalles (medidas en cm, aroma, acabado)
+                        </label>
+                        <textarea id="notesInput" rows="2" placeholder="Ej. Medidas S-XL en cm, tela satinada suave, aroma relajante..." class="w-full px-3.5 py-2.5 rounded-xl bg-marfil border border-bordeSuave text-sm text-cacao placeholder:text-bronce/50 focus:outline-none focus:border-oroOscuro"></textarea>
+                    </div>
+
+                    <!-- Botón Guardar / Actualizar -->
+                    <button type="submit" id="submitBtn" class="w-full py-3.5 px-6 rounded-2xl bg-bronce hover:bg-cacao text-perla text-xs uppercase tracking-[0.18em] font-bold shadow-sm transition-all flex items-center justify-center gap-2">
+                        <svg class="w-4 h-4 text-oroClaro" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4v16m8-8H4"></path>
+                        </svg>
+                        <span id="submitBtnText">Guardar y publicar en tienda</span>
+                    </button>
+                </form>
+            </section>
+
+            <!-- COLUMNA DERECHA (7 COLS): INVENTARIO Y CATÁLOGO INTERACTIVO -->
+            <section class="xl:col-span-7 space-y-5">
+
+                <div class="bg-perla rounded-3xl p-4 sm:p-5 border border-bordeSuave shadow-2xs space-y-4">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+                        <div>
+                            <h2 class="font-serif text-2xl sm:text-3xl font-semibold text-cacao">Inventario de artículos</h2>
+                            <p id="resultsCountText" class="text-xs text-bronce/75">Mostrando artículos</p>
+                        </div>
+
+                        <div class="flex items-center gap-2">
+                            <div class="inline-flex rounded-xl bg-marfil p-1 border border-bordeSuave">
+                                <button type="button" id="viewGridBtn" onclick="setDisplayMode('grid')" class="px-3 py-1.5 rounded-lg text-xs font-semibold bg-bronce text-perla transition-colors" title="Vista en cuadrícula 4:5">
+                                    Cuadrícula 4:5
+                                </button>
+                                <button type="button" id="viewTableBtn" onclick="setDisplayMode('table')" class="px-3 py-1.5 rounded-lg text-xs font-semibold text-cacao hover:bg-arena transition-colors" title="Vista de tabla compacta">
+                                    Tabla
+                                </button>
+                            </div>
+
+                            <button type="button" onclick="restoreSampleData()" class="px-3 py-2 rounded-xl bg-arena hover:bg-lavanda/35 text-cacao text-xs font-semibold border border-bordeSuave transition-colors" title="Cargar y subir ejemplos de TATIKA">
+                                Ejemplos
+                            </button>
+                        </div>
+                    </div>
+
+                    <div class="grid grid-cols-1 sm:grid-cols-12 gap-3">
+                        <div class="sm:col-span-5 relative">
+                            <input type="search" id="searchInput" oninput="renderInventory()" placeholder="Buscar por SKU, nombre o nota..." class="w-full pl-9 pr-3.5 py-2.5 rounded-xl bg-marfil border border-bordeSuave text-xs sm:text-sm text-cacao placeholder:text-bronce/50 focus:outline-none focus:border-oroOscuro">
+                            <svg class="w-4 h-4 text-oroOscuro absolute left-3 top-3" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z"></path>
+                            </svg>
+                        </div>
+
+                        <div class="sm:col-span-4">
+                            <select id="filterCategory" onchange="renderInventory()" class="w-full px-3 py-2.5 rounded-xl bg-marfil border border-bordeSuave text-xs sm:text-sm text-cacao focus:outline-none focus:border-oroOscuro">
+                                <option value="Todas">Todas las categorías</option>
+                                <option value="Ropa">Ropa</option>
+                                <option value="Accesorios">Accesorios</option>
+                                <option value="Maquillaje">Maquillaje</option>
+                                <option value="Velas aromáticas">Velas aromáticas</option>
+                            </select>
+                        </div>
+
+                        <div class="sm:col-span-3">
+                            <select id="filterStockStatus" onchange="renderInventory()" class="w-full px-3 py-2.5 rounded-xl bg-marfil border border-bordeSuave text-xs sm:text-sm text-cacao focus:outline-none focus:border-oroOscuro">
+                                <option value="Todos">Todo stock</option>
+                                <option value="Disponible">Disponibles</option>
+                                <option value="Bajo">Stock bajo (≤ 3)</option>
+                                <option value="Agotado">Agotados (0)</option>
+                            </select>
+                        </div>
+                    </div>
+                </div>
+
+                <div id="emptyInventoryBox" class="hidden bg-perla rounded-3xl p-10 text-center border border-bordeSuave">
+                    <p class="font-serif text-2xl text-cacao mb-1">No hay artículos que coincidan</p>
+                    <p class="text-xs sm:text-sm text-bronce/75 mb-4">Prueba cambiando los filtros o agrega un nuevo artículo en el formulario.</p>
+                    <button type="button" onclick="clearInventoryFilters()" class="px-5 py-2.5 rounded-xl bg-bronce text-perla text-xs font-semibold uppercase tracking-wider">
+                        Limpiar filtros
+                    </button>
+                </div>
+
+                <div id="inventoryGrid" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5"></div>
+
+                <div id="inventoryTableWrapper" class="hidden bg-perla rounded-3xl border border-bordeSuave overflow-hidden shadow-2xs">
+                    <div class="overflow-x-auto">
+                        <table class="w-full text-left border-collapse text-xs sm:text-sm">
+                            <thead class="bg-arena/80 text-bronce uppercase text-[11px] tracking-wider font-bold border-b border-bordeSuave">
+                                <tr>
+                                    <th class="py-3.5 px-4">Artículo</th>
+                                    <th class="py-3.5 px-3">Categoría</th>
+                                    <th class="py-3.5 px-3">Tallas / Variantes</th>
+                                    <th class="py-3.5 px-3">Precio</th>
+                                    <th class="py-3.5 px-3 text-center">Stock</th>
+                                    <th class="py-3.5 px-4 text-right">Acciones</th>
+                                </tr>
+                            </thead>
+                            <tbody id="inventoryTableBody" class="divide-y divide-arena"></tbody>
+                        </table>
+                    </div>
+                </div>
+
+            </section>
+        </div>
+
+    </main>
+
+    <!-- PIE DE PÁGINA -->
+    <footer class="bg-perla border-t border-bordeSuave mt-12 py-6 px-4 text-center text-xs text-bronce/80">
+        <p class="font-serif text-base font-semibold tracking-[0.18em] text-bronce mb-1">TATIKA</p>
+        <p>Ropa · Accesorios · Maquillaje · Velas aromáticas — Sincronizado en tiempo real con Supabase y respaldo local.</p>
+    </footer>
+
+    <!-- Acceso de administradora -->
+    <div id="loginOverlay" class="fixed inset-0 z-40 flex items-center justify-center p-4 bg-marfil">
+        <form onsubmit="iniciarSesion(event)" class="bg-perla rounded-3xl max-w-sm w-full p-6 border border-bordeSuave shadow-xl space-y-3 text-center">
+            <h2 class="font-serif text-2xl font-bold text-cacao">Inventario TATIKA</h2>
+            <input type="email" id="loginEmail" required placeholder="Correo" autocomplete="username" class="w-full px-3 py-2.5 rounded-xl bg-marfil border border-bordeSuave text-sm">
+            <input type="password" id="loginPass" required placeholder="Contraseña" autocomplete="current-password" class="w-full px-3 py-2.5 rounded-xl bg-marfil border border-bordeSuave text-sm">
+            <p id="loginError" class="text-xs text-red-700"></p>
+            <button type="submit" class="w-full py-3 rounded-xl bg-bronce text-perla text-xs font-bold uppercase tracking-wider">Entrar</button>
+            <a href="index.html" class="block text-xs underline">Volver a la tienda</a>
+        </form>
+    </div>
+
+    <!-- Notificación Toast -->
+    <div id="toastNotification" class="fixed bottom-5 right-5 z-50 hidden max-w-sm bg-cacao text-perla px-4 py-3 rounded-2xl shadow-lg border border-oroClaro/50 text-xs sm:text-sm font-medium flex items-center gap-2.5">
+        <span id="toastIcon" class="text-oroClaro">✦</span>
+        <span id="toastMessage">Listo</span>
+    </div>
+
+    <!-- Modal de confirmación para borrar -->
+    <div id="deleteModal" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-cacao/60 backdrop-blur-xs">
+        <div class="bg-perla rounded-3xl max-w-sm w-full p-6 border border-bordeSuave shadow-xl space-y-4 text-center">
+            <h3 class="font-serif text-2xl font-bold text-cacao">¿Eliminar artículo?</h3>
+            <p id="deleteModalDesc" class="text-xs sm:text-sm text-bronce/80">Esta acción eliminará el registro del inventario y de Supabase.</p>
+            <div class="flex gap-3 pt-2">
+                <button type="button" onclick="closeDeleteModal()" class="flex-1 py-2.5 px-4 rounded-xl bg-arena hover:bg-bordeSuave text-cacao text-xs font-bold uppercase tracking-wider">
+                    Cancelar
+                </button>
+                <button type="button" id="confirmDeleteBtn" class="flex-1 py-2.5 px-4 rounded-xl bg-red-800 hover:bg-red-900 text-white text-xs font-bold uppercase tracking-wider">
+                    Eliminar
+                </button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        const SUPABASE_URL = 'https://oddpffjoovvlqnwwiauw.supabase.co';
+        const SUPABASE_KEY = 'sb_publishable_Vc-lbZJE3emsCYNjD0HucA_4ZqKPIx4';
+        const SUPABASE_TABLE = 'productos_tatika';
+
+        const STORAGE_KEY_PRODUCTS = 'tatika_inventory_v1';
+        const STORAGE_KEY_LOGO = 'tatika_custom_logo_v1';
+
+        const SUBCATEGORY_MAP = {
+            'Ropa': ['Blusas', 'Vestidos', 'Pantalones', 'Faldas', 'Conjuntos', 'Chaquetas'],
+            'Accesorios': ['Collares', 'Aretes', 'Pulseras', 'Bolsos', 'Gafas'],
+            'Maquillaje': ['Labiales', 'Rubores', 'Sombras', 'Iluminadores', 'Brochas'],
+            'Velas aromáticas': ['Velas en vaso', 'Velas decorativas', 'Ceras aromáticas']
+        };
+
+        const PREFIX_BY_SUBCAT = {
+            'blusa': 'BL', 'blusas': 'BL',
+            'vestido': 'VE', 'vestidos': 'VE',
+            'pantalon': 'PA', 'pantalones': 'PA',
+            'falda': 'FA', 'faldas': 'FA',
+            'conjunto': 'CO', 'conjuntos': 'CO',
+            'accesorio': 'AC', 'accesorios': 'AC', 'collar': 'AC', 'aretes': 'AC', 'bolso': 'AC',
+            'maquillaje': 'MQ', 'labial': 'MQ', 'labiales': 'MQ', 'rubor': 'MQ',
+            'vela': 'VA', 'velas': 'VA', 'velas aromáticas': 'VA'
+        };
+
+        let sb = null;
+        let products = [];
+        let displayMode = 'grid';
+        let variantMode = 'tallas';
+        let currentPhotoData = '';
+        let customVariantsList = [];
+        let pendingDeleteId = null;
+
+        function showToast(message, isError = false) {
+            const toast = document.getElementById('toastNotification');
+            const msgEl = document.getElementById('toastMessage');
+            const iconEl = document.getElementById('toastIcon');
+            msgEl.textContent = message;
+            iconEl.textContent = isError ? '⚠' : '✦';
+            toast.classList.remove('hidden');
+            clearTimeout(window.__invToastTimer);
+            window.__invToastTimer = setTimeout(() => {
+                toast.classList.add('hidden');
+            }, 3400);
+        }
+
+        function setSupabaseBadge(state, text) {
+            const dot = document.getElementById('supabaseStatusDot');
+            const label = document.getElementById('supabaseStatusText');
+            label.textContent = text;
+            dot.className = 'w-2 h-2 rounded-full ' + (
+                state === 'connected' ? 'bg-oliva' :
+                state === 'error' ? 'bg-red-600' : 'bg-oro animate-pulse'
+            );
+        }
+
+        function initSupabaseClient() {
+            if (!window.supabase || typeof window.supabase.createClient !== 'function') {
+                setSupabaseBadge('error', 'SDK Supabase no disponible');
+                return;
+            }
+            sb = window.supabase.createClient(SUPABASE_URL, SUPABASE_KEY);
+            sb.channel('tatika-inventory-realtime')
+                .on('postgres_changes', { event: '*', schema: 'public', table: SUPABASE_TABLE }, () => {
+                    syncFromSupabase(true);
+                })
+                .subscribe();
+        }
+
+        function loadLocalProducts() {
+            try {
+                const raw = localStorage.getItem(STORAGE_KEY_PRODUCTS);
+                if (raw) {
+                    const parsed = JSON.parse(raw);
+                    if (Array.isArray(parsed)) return parsed;
+                }
+            } catch (e) {
+                console.warn('No se pudo leer caché local:', e);
+            }
+            return [];
+        }
+
+        function saveLocalProducts(list) {
+            try {
+                localStorage.setItem(STORAGE_KEY_PRODUCTS, JSON.stringify(list));
+            } catch (e) {
+                console.warn('No se pudo guardar en localStorage:', e);
+            }
+        }
+
+        async function syncFromSupabase(silent = false) {
+            if (!sb) {
+                products = loadLocalProducts();
+                renderInventory();
+                updateKPIs();
+                return;
+            }
+            setSupabaseBadge('syncing', 'Sincronizando...');
+            try {
+                const { data, error } = await sb
+                    .from(SUPABASE_TABLE)
+                    .select('*')
+                    .order('actualizado_en', { ascending: false });
+
+                if (error) throw error;
+
+                products = (data || []).map(normalizeProductRow);
+                saveLocalProducts(products);
+                setSupabaseBadge('connected', `Supabase (${products.length})`);
+                renderInventory();
+                updateKPIs();
+                if (!silent) showToast('Inventario sincronizado con Supabase');
+            } catch (err) {
+                console.warn('Error sincronizando con Supabase:', err);
+                products = loadLocalProducts();
+                setSupabaseBadge('error', 'Modo local (sin conexión)');
+                renderInventory();
+                updateKPIs();
+                if (!silent) showToast('Mostrando respaldo local; revisa tu conexión a Supabase', true);
+            }
+        }
+
+        function normalizeProductRow(row) {
+            let breakdown = {};
+            if (row.desglose_stock && typeof row.desglose_stock === 'object') {
+                breakdown = row.desglose_stock;
+            } else if (typeof row.desglose_stock === 'string' && row.desglose_stock.trim()) {
+                try { breakdown = JSON.parse(row.desglose_stock); } catch (_) { breakdown = {}; }
+            }
+
+            const totalStock = Number(row.stock ?? 0);
+            const variantsLabel = row.tallas || row.aromas_o_variantes || 'Única';
+
+            if (!Object.keys(breakdown).length) {
+                const parts = String(variantsLabel).split(',').map(s => s.trim()).filter(Boolean);
+                if (parts.length > 1) {
+                    const each = Math.floor(totalStock / parts.length);
+                    const rem = totalStock % parts.length;
+                    parts.forEach((pt, idx) => {
+                        breakdown[pt] = each + (idx < rem ? 1 : 0);
+                    });
+                } else {
+                    breakdown[parts[0] || 'Única'] = totalStock;
+                }
+            }
+
+            return {
+                id: String(row.id),
+                sku: String(row.sku || '').toUpperCase(),
+                nombre: String(row.nombre || ''),
+                categoria: String(row.categoria || 'Ropa'),
+                subcategoria: String(row.subcategoria || ''),
+                estado: String(row.estado || (totalStock <= 0 ? 'Agotado' : totalStock <= 3 ? 'Pocas unidades' : 'Disponible')),
+                precio: Number(row.precio ?? 0),
+                costo: Number(row.costo ?? 0),
+                stock: totalStock,
+                tallas: String(row.tallas || ''),
+                aromas_o_variantes: String(row.aromas_o_variantes || ''),
+                desglose_stock: breakdown,
+                imagen_url: String(row.imagen_url || ''),
+                notas: String(row.notas || ''),
+                actualizado_en: row.actualizado_en || new Date().toISOString()
+            };
+        }
+
+        function handleLogoUpload(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            compressImageFile(file, 260, 0.85, (dataUrl) => {
+                try { localStorage.setItem(STORAGE_KEY_LOGO, dataUrl); } catch (_) {}
+                applySavedLogo(dataUrl);
+                showToast('Logo TATIKA actualizado');
+            });
+        }
+
+        function applySavedLogo(saved) {
+            const dataUrl = saved || localStorage.getItem(STORAGE_KEY_LOGO);
+            const img = document.getElementById('customLogoImg');
+            const svg = document.getElementById('defaultLogoSvg');
+            if (dataUrl) {
+                img.src = dataUrl;
+                img.classList.remove('hidden');
+                svg.classList.add('hidden');
+            } else {
+                img.classList.add('hidden');
+                svg.classList.remove('hidden');
+            }
+        }
+
+        function compressImageFile(file, maxWidth, quality, callback) {
+            const reader = new FileReader();
+            reader.onload = (e) => {
+                const img = new Image();
+                img.onload = () => {
+                    const scale = Math.min(1, maxWidth / img.width);
+                    const canvas = document.createElement('canvas');
+                    canvas.width = Math.max(1, Math.round(img.width * scale));
+                    canvas.height = Math.max(1, Math.round(img.height * scale));
+                    const ctx = canvas.getContext('2d');
+                    ctx.drawImage(img, 0, 0, canvas.width, canvas.height);
+                    callback(canvas.toDataURL('image/jpeg', quality));
+                };
+                img.src = e.target.result;
+            };
+            reader.readAsDataURL(file);
+        }
+
+        function setPhotoPreview(src) {
+            currentPhotoData = src || '';
+            const img = document.getElementById('photoPreviewImg');
+            const ph = document.getElementById('photoPlaceholder');
+            const clr = document.getElementById('clearPhotoBtn');
+            if (currentPhotoData) {
+                img.src = currentPhotoData;
+                img.classList.remove('hidden');
+                ph.classList.add('hidden');
+                clr.classList.remove('hidden');
+            } else {
+                img.src = '';
+                img.classList.add('hidden');
+                ph.classList.remove('hidden');
+                clr.classList.add('hidden');
+            }
+        }
+
+        function handlePhotoFileChange(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            compressImageFile(file, 720, 0.82, (dataUrl) => {
+                document.getElementById('photoUrlInput').value = '';
+                setPhotoPreview(dataUrl);
+                showToast('Foto comprimida lista (4:5)');
+            });
+        }
+
+        function handlePhotoUrlChange(url) {
+            setPhotoPreview((url || '').trim());
+        }
+
+        function clearPhoto() {
+            document.getElementById('photoUrlInput').value = '';
+            document.getElementById('photoFileInput').value = '';
+            setPhotoPreview('');
+        }
+
+        function setupDropZone() {
+            const dz = document.getElementById('dropZone');
+            ['dragenter', 'dragover'].forEach(ev => {
+                dz.addEventListener(ev, (e) => {
+                    e.preventDefault();
+                    dz.classList.add('dropzone-active');
+                });
+            });
+            ['dragleave', 'drop'].forEach(ev => {
+                dz.addEventListener(ev, (e) => {
+                    e.preventDefault();
+                    dz.classList.remove('dropzone-active');
+                });
+            });
+            dz.addEventListener('drop', (e) => {
+                const file = e.dataTransfer?.files?.[0];
+                if (file && file.type.startsWith('image/')) {
+                    compressImageFile(file, 720, 0.82, (dataUrl) => {
+                        document.getElementById('photoUrlInput').value = '';
+                        setPhotoPreview(dataUrl);
+                        showToast('Foto cargada desde arrastre');
+                    });
+                }
+            });
+        }
+
+        function handleCategoryChange() {
+            const cat = document.getElementById('categorySelect').value;
+            const dl = document.getElementById('subcategorySuggestions');
+            const subs = SUBCATEGORY_MAP[cat] || [];
+            dl.innerHTML = subs.map(s => `<option value="${escapeAttr(s)}">`).join('');
+
+            if (cat === 'Velas aromáticas' || cat === 'Maquillaje') {
+                setVariantMode('variantes');
+            } else if (cat === 'Accesorios') {
+                setVariantMode('unica');
+            } else {
+                setVariantMode('tallas');
+            }
+            autoGenerateSKU();
+        }
+
+        function handleSubcategoryInput() {
+            if (!document.getElementById('editingId').value) {
+                autoGenerateSKU();
+            }
+        }
+
+        function autoGenerateSKU() {
+            if (document.getElementById('editingId').value) return;
+            const sub = (document.getElementById('subcategoryInput').value || '').trim().toLowerCase();
+            const cat = document.getElementById('categorySelect').value;
+
+            let prefix = PREFIX_BY_SUBCAT[sub] || (
+                cat === 'Accesorios' ? 'AC' :
+                cat === 'Maquillaje' ? 'MQ' :
+                cat === 'Velas aromáticas' ? 'VA' : 'RO'
+            );
+
+            let maxNum = 0;
+            products.forEach(p => {
+                const match = String(p.sku || '').toUpperCase().match(new RegExp('^' + prefix + '-(\\d+)$'));
+                if (match) {
+                    const n = parseInt(match[1], 10);
+                    if (n > maxNum) maxNum = n;
+                }
+            });
+
+            const next = String(maxNum + 1).padStart(3, '0');
+            document.getElementById('skuInput').value = `${prefix}-${next}`;
+        }
+
+        function setVariantMode(mode, existingBreakdown = null) {
+            variantMode = mode;
+            const btnTallas = document.getElementById('modeSizesBtn');
+            const btnUnica = document.getElementById('modeSingleBtn');
+            const btnVar = document.getElementById('modeCustomBtn');
+            const addRow = document.getElementById('customVariantAddRow');
+            const container = document.getElementById('variantsContainer');
+
+            const activeCls = 'px-3 py-1.5 rounded-lg font-semibold bg-bronce text-perla transition-colors';
+            const idleCls = 'px-3 py-1.5 rounded-lg font-semibold bg-perla text-cacao border border-bordeSuave hover:bg-arena transition-colors';
+
+            btnTallas.className = mode === 'tallas' ? activeCls : idleCls;
+            btnUnica.className = mode === 'unica' ? activeCls : idleCls;
+            btnVar.className = mode === 'variantes' ? activeCls : idleCls;
+
+            addRow.classList.toggle('hidden', mode !== 'variantes');
+
+            if (mode === 'tallas') {
+                const sizes = ['S', 'M', 'L', 'XL'];
+                container.className = 'grid grid-cols-2 sm:grid-cols-4 gap-2.5 pt-1';
+                container.innerHTML = sizes.map(sz => {
+                    const val = existingBreakdown && existingBreakdown[sz] !== undefined ? existingBreakdown[sz] : 0;
+                    return `
+                        <div class="bg-perla p-2.5 rounded-xl border border-bordeSuave">
+                            <label class="block text-[11px] font-bold text-bronce mb-1">Talla ${sz}</label>
+                            <input type="number" min="0" data-variant-key="${sz}" value="${val}" oninput="recalcTotalStock()" class="variant-qty-input w-full px-2.5 py-1.5 rounded-lg bg-marfil border border-bordeSuave text-sm font-semibold text-cacao text-center">
+                        </div>
+                    `;
+                }).join('');
+            } else if (mode === 'unica') {
+                const val = existingBreakdown && existingBreakdown['Única'] !== undefined ? existingBreakdown['Única'] : 1;
+                container.className = 'grid grid-cols-1 gap-2.5 pt-1';
+                container.innerHTML = `
+                    <div class="bg-perla p-3 rounded-xl border border-bordeSuave flex items-center justify-between gap-3">
+                        <span class="text-xs font-bold text-cacao">Cantidad (Talla Única)</span>
+                        <input type="number" min="0" data-variant-key="Única" value="${val}" oninput="recalcTotalStock()" class="variant-qty-input w-28 px-3 py-1.5 rounded-lg bg-marfil border border-bordeSuave text-sm font-semibold text-cacao text-center">
+                    </div>
+                `;
+            } else {
+                if (existingBreakdown && Object.keys(existingBreakdown).length) {
+                    customVariantsList = Object.keys(existingBreakdown).map(k => ({ name: k, qty: Number(existingBreakdown[k]) || 0 }));
+                } else if (!customVariantsList.length) {
+                    customVariantsList = [{ name: 'Vainilla & Ámbar', qty: 1 }];
+                }
+                renderCustomVariantsInputs();
+            }
+
+            recalcTotalStock();
+        }
+
+        function renderCustomVariantsInputs() {
+            const container = document.getElementById('variantsContainer');
+            container.className = 'grid grid-cols-1 sm:grid-cols-2 gap-2.5 pt-1';
+            container.innerHTML = customVariantsList.map((item, idx) => `
+                <div class="bg-perla p-2.5 rounded-xl border border-bordeSuave flex items-center justify-between gap-2">
+                    <span class="text-xs font-semibold text-cacao truncate" title="${escapeAttr(item.name)}">${escapeHtml(item.name)}</span>
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                        <input type="number" min="0" data-variant-key="${escapeAttr(item.name)}" value="${item.qty}" oninput="syncCustomVariantQty(${idx}, this.value); recalcTotalStock();" class="variant-qty-input w-16 px-2 py-1 rounded-lg bg-marfil border border-bordeSuave text-xs font-bold text-cacao text-center">
+                        <button type="button" onclick="removeCustomVariant(${idx})" class="text-xs text-bronce/60 hover:text-red-700 px-1" title="Quitar variante">✕</button>
+                    </div>
+                </div>
+            `).join('');
+        }
+
+        function syncCustomVariantQty(idx, val) {
+            if (customVariantsList[idx]) {
+                customVariantsList[idx].qty = Math.max(0, parseInt(val, 10) || 0);
+            }
+        }
+
+        function addCustomVariant() {
+            const input = document.getElementById('newVariantName');
+            const name = (input.value || '').trim();
+            if (!name) return;
+            if (!customVariantsList.some(v => v.name.toLowerCase() === name.toLowerCase())) {
+                customVariantsList.push({ name, qty: 1 });
+            }
+            input.value = '';
+            renderCustomVariantsInputs();
+            recalcTotalStock();
+        }
+
+        function quickAddVariantLabel(label) {
+            if (!customVariantsList.some(v => v.name.toLowerCase() === label.toLowerCase())) {
+                customVariantsList.push({ name: label, qty: 1 });
+            }
+            renderCustomVariantsInputs();
+            recalcTotalStock();
+        }
+
+        function removeCustomVariant(idx) {
+            customVariantsList.splice(idx, 1);
+            renderCustomVariantsInputs();
+            recalcTotalStock();
+        }
+
+        function collectVariantsAndStock() {
+            const breakdown = {};
+            let total = 0;
+            document.querySelectorAll('.variant-qty-input').forEach(inp => {
+                const key = inp.dataset.variantKey;
+                const qty = Math.max(0, parseInt(inp.value, 10) || 0);
+                if (key) {
+                    breakdown[key] = qty;
+                    total += qty;
+                }
+            });
+
+            const activeLabels = Object.keys(breakdown).filter(k => breakdown[k] > 0);
+            const summaryText = activeLabels.length
+                ? activeLabels.join(', ')
+                : Object.keys(breakdown).join(', ') || 'Única';
+
+            return { breakdown, total, summaryText };
+        }
+
+        function recalcTotalStock() {
+            const { total } = collectVariantsAndStock();
+            document.getElementById('calculatedTotalStock').textContent = total;
+        }
+
+        function updateMarginPreview() {
+            const price = parseFloat(document.getElementById('priceInput').value) || 0;
+            const cost = parseFloat(document.getElementById('costInput').value) || 0;
+            const el = document.getElementById('marginPreview');
+            if (!price || !cost) {
+                el.textContent = '—';
+                el.className = 'text-sm font-bold text-bronce/60';
+                return;
+            }
+            const diff = price - cost;
+            const pct = ((diff / price) * 100).toFixed(0);
+            el.textContent = `${diff >= 0 ? '+' : ''}$${diff.toFixed(2)} (${pct}%)`;
+            el.className = diff >= 0 ? 'text-sm font-bold text-oliva' : 'text-sm font-bold text-red-700';
+        }
+
+        async function handleFormSubmit(event) {
+            event.preventDefault();
+            const editingId = document.getElementById('editingId').value.trim();
+            const sku = document.getElementById('skuInput').value.trim().toUpperCase();
+            const nombre = document.getElementById('nameInput').value.trim();
+            const categoria = document.getElementById('categorySelect').value;
+            const subcategoria = document.getElementById('subcategoryInput').value.trim();
+            const precio = parseFloat(document.getElementById('priceInput').value) || 0;
+            const costo = parseFloat(document.getElementById('costInput').value) || 0;
+            const notas = document.getElementById('notesInput').value.trim();
+            const { breakdown, total, summaryText } = collectVariantsAndStock();
+
+            let estado = document.getElementById('statusSelect').value;
+            if (total === 0) estado = 'Agotado';
+            else if (estado === 'Agotado' && total > 0) estado = total <= 3 ? 'Pocas unidades' : 'Disponible';
+
+            const record = {
+                id: editingId || ('tatika-' + Date.now()),
+                sku,
+                nombre,
+                categoria,
+                subcategoria,
+                estado,
+                precio,
+                costo,
+                stock: total,
+                tallas: variantMode === 'tallas' || variantMode === 'unica' ? summaryText : '',
+                aromas_o_variantes: variantMode === 'variantes' ? summaryText : summaryText,
+                desglose_stock: breakdown,
+                imagen_url: currentPhotoData,
+                notas,
+                actualizado_en: new Date().toISOString()
+            };
+
+            const existingIdx = products.findIndex(p => String(p.id) === String(record.id));
+            if (existingIdx >= 0) {
+                products[existingIdx] = record;
+            } else {
+                products.unshift(record);
+            }
+            saveLocalProducts(products);
+            renderInventory();
+            updateKPIs();
+
+            if (sb) {
+                const { error } = await sb.from(SUPABASE_TABLE).upsert([record], { onConflict: 'id' });
+                if (error) {
+                    console.warn('Error al guardar en Supabase:', error);
+                    setSupabaseBadge('error', 'Guardado local (error nube)');
+                    showToast('Guardado en local; hubo un error al subir a Supabase', true);
+                } else {
+                    setSupabaseBadge('connected', `Supabase (${products.length})`);
+                    showToast(editingId ? 'Artículo actualizado en tienda' : 'Artículo guardado y publicado');
+                }
+            } else {
+                showToast('Artículo guardado localmente');
+            }
+
+            resetForm();
+        }
+
+        function startEditProduct(id) {
+            const p = products.find(item => String(item.id) === String(id));
+            if (!p) return;
+
+            document.getElementById('editingId').value = p.id;
+            document.getElementById('formBadge').textContent = 'EDITANDO REGISTRO';
+            document.getElementById('formTitle').textContent = 'Editar artículo';
+            document.getElementById('cancelEditBtn').classList.remove('hidden');
+            document.getElementById('submitBtnText').textContent = 'Guardar cambios';
+
+            document.getElementById('skuInput').value = p.sku || '';
+            document.getElementById('nameInput').value = p.nombre || '';
+            document.getElementById('categorySelect').value = p.categoria || 'Ropa';
+            document.getElementById('subcategoryInput').value = p.subcategoria || '';
+            document.getElementById('statusSelect').value = p.estado || 'Disponible';
+            document.getElementById('priceInput').value = p.precio ?? '';
+            document.getElementById('costInput').value = p.costo || '';
+            document.getElementById('notesInput').value = p.notas || '';
+
+            const isUrl = /^https?:\/\//i.test(p.imagen_url || '');
+            document.getElementById('photoUrlInput').value = isUrl ? p.imagen_url : '';
+            setPhotoPreview(p.imagen_url || '');
+
+            const keys = Object.keys(p.desglose_stock || {});
+            const isStandardSizes = keys.length > 0 && keys.every(k => ['S', 'M', 'L', 'XL'].includes(k));
+            const isSingle = keys.length === 1 && keys[0] === 'Única';
+
+            if (isStandardSizes) {
+                setVariantMode('tallas', p.desglose_stock);
+            } else if (isSingle) {
+                setVariantMode('unica', p.desglose_stock);
+            } else {
+                setVariantMode('variantes', p.desglose_stock);
+            }
+
+            updateMarginPreview();
+            document.getElementById('formSection').scrollIntoView({ behavior: 'smooth', block: 'start' });
+        }
+
+        function resetForm() {
+            document.getElementById('productForm').reset();
+            document.getElementById('editingId').value = '';
+            document.getElementById('formBadge').textContent = 'NUEVO REGISTRO';
+            document.getElementById('formTitle').textContent = 'Cargar artículo';
+            document.getElementById('cancelEditBtn').classList.add('hidden');
+            document.getElementById('submitBtnText').textContent = 'Guardar y publicar en tienda';
+            clearPhoto();
+            customVariantsList = [];
+            handleCategoryChange();
+            updateMarginPreview();
+        }
+
+        async function adjustStock(id, delta) {
+            const p = products.find(item => String(item.id) === String(id));
+            if (!p) return;
+
+            const nextTotal = Math.max(0, (Number(p.stock) || 0) + delta);
+            const breakdown = { ...(p.desglose_stock || {}) };
+            const keys = Object.keys(breakdown);
+
+            if (keys.length === 1) {
+                breakdown[keys[0]] = nextTotal;
+            } else if (keys.length > 1) {
+                const targetKey = keys.find(k => (breakdown[k] || 0) + delta >= 0) || keys[0];
+                breakdown[targetKey] = Math.max(0, (Number(breakdown[targetKey]) || 0) + delta);
+                p.stock = Object.values(breakdown).reduce((a, b) => a + (Number(b) || 0), 0);
+            }
+
+            if (keys.length !== 1) {
+                p.stock = keys.length > 1
+                    ? Object.values(breakdown).reduce((a, b) => a + (Number(b) || 0), 0)
+                    : nextTotal;
+            } else {
+                p.stock = nextTotal;
+            }
+
+            p.desglose_stock = breakdown;
+            p.estado = p.stock === 0 ? 'Agotado' : (p.stock <= 3 ? 'Pocas unidades' : 'Disponible');
+            p.actualizado_en = new Date().toISOString();
+
+            saveLocalProducts(products);
+            renderInventory();
+            updateKPIs();
+
+            if (sb) {
+                const { error } = await sb.from(SUPABASE_TABLE).upsert([p], { onConflict: 'id' });
+                if (error) showToast('Stock ajustado en local', true);
+            }
+        }
+
+        function openDeleteModal(id, name) {
+            pendingDeleteId = id;
+            document.getElementById('deleteModalDesc').textContent = `Se eliminará "${name}" del inventario y de Supabase.`;
+            const modal = document.getElementById('deleteModal');
+            modal.classList.remove('hidden');
+            modal.classList.add('flex');
+        }
+
+        function closeDeleteModal() {
+            pendingDeleteId = null;
+            const modal = document.getElementById('deleteModal');
+            modal.classList.add('hidden');
+            modal.classList.remove('flex');
+        }
+
+        async function confirmDeleteAction() {
+            if (!pendingDeleteId) return;
+            const idToDelete = pendingDeleteId;
+            closeDeleteModal();
+
+            products = products.filter(p => String(p.id) !== String(idToDelete));
+            saveLocalProducts(products);
+            renderInventory();
+            updateKPIs();
+
+            if (sb) {
+                const { error } = await sb.from(SUPABASE_TABLE).delete().eq('id', idToDelete);
+                if (error) {
+                    showToast('Eliminado localmente; error al borrar en Supabase', true);
+                    return;
+                }
+            }
+            showToast('Artículo eliminado');
+        }
+
+        function setDisplayMode(mode) {
+            displayMode = mode;
+            const gridBtn = document.getElementById('viewGridBtn');
+            const tableBtn = document.getElementById('viewTableBtn');
+            const gridEl = document.getElementById('inventoryGrid');
+            const tableEl = document.getElementById('inventoryTableWrapper');
+
+            if (mode === 'grid') {
+                gridBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-bronce text-perla transition-colors';
+                tableBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-cacao hover:bg-arena transition-colors';
+                gridEl.classList.remove('hidden');
+                tableEl.classList.add('hidden');
+            } else {
+                tableBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold bg-bronce text-perla transition-colors';
+                gridBtn.className = 'px-3 py-1.5 rounded-lg text-xs font-semibold text-cacao hover:bg-arena transition-colors';
+                tableEl.classList.remove('hidden');
+                gridEl.classList.add('hidden');
+            }
+            renderInventory();
+        }
+
+        function getFilteredProducts() {
+            const q = (document.getElementById('searchInput').value || '').toLowerCase().trim();
+            const cat = document.getElementById('filterCategory').value;
+            const st = document.getElementById('filterStockStatus').value;
+
+            return products.filter(p => {
+                const matchCat = cat === 'Todas' || p.categoria === cat;
+                const stock = Number(p.stock) || 0;
+                const matchStock =
+                    st === 'Todos' ||
+                    (st === 'Disponible' && stock > 0) ||
+                    (st === 'Bajo' && stock > 0 && stock <= 3) ||
+                    (st === 'Agotado' && stock === 0);
+
+                const haystack = `${p.sku || ''} ${p.nombre || ''} ${p.categoria || ''} ${p.subcategoria || ''} ${p.tallas || ''} ${p.aromas_o_variantes || ''} ${p.notas || ''}`.toLowerCase();
+                const matchSearch = !q || haystack.includes(q);
+                return matchCat && matchStock && matchSearch;
+            });
+        }
+
+        function clearInventoryFilters() {
+            document.getElementById('searchInput').value = '';
+            document.getElementById('filterCategory').value = 'Todas';
+            document.getElementById('filterStockStatus').value = 'Todos';
+            renderInventory();
+        }
+
+        function renderInventory() {
+            const filtered = getFilteredProducts();
+            const emptyBox = document.getElementById('emptyInventoryBox');
+            const gridEl = document.getElementById('inventoryGrid');
+            const tableBody = document.getElementById('inventoryTableBody');
+            const countText = document.getElementById('resultsCountText');
+
+            countText.textContent = `${filtered.length} de ${products.length} artículos`;
+
+            if (!filtered.length) {
+                emptyBox.classList.remove('hidden');
+                gridEl.innerHTML = '';
+                tableBody.innerHTML = '';
+                return;
+            }
+            emptyBox.classList.add('hidden');
+
+            if (displayMode === 'grid') {
+                gridEl.innerHTML = filtered.map(p => {
+                    const stock = Number(p.stock) || 0;
+                    const badge = stock === 0
+                        ? '<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-rubor/70 text-cacao">Agotado</span>'
+                        : stock <= 3
+                            ? `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-oroClaro/40 text-bronce">Bajo (${stock})</span>`
+                            : `<span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-oliva/25 text-cacao">Stock: ${stock}</span>`;
+
+                    const variants = p.tallas || p.aromas_o_variantes || 'Única';
+                    const imgBlock = p.imagen_url
+                        ? `<img src="${escapeAttr(p.imagen_url)}" alt="${escapeAttr(p.nombre)}" class="w-full h-full object-cover" onerror="this.style.display='none'">`
+                        : `<div class="w-full h-full flex flex-col items-center justify-center text-bronce/45 p-4 text-center"><span class="font-serif text-xl font-bold tracking-widest">${escapeHtml(p.sku)}</span><span class="text-[11px] mt-1">Sin foto</span></div>`;
+
+                    return `
+                        <article class="bg-perla rounded-2xl border border-bordeSuave overflow-hidden shadow-2xs flex flex-col">
+                            <div class="relative aspect-[4/5] bg-arena overflow-hidden">
+                                ${imgBlock}
+                                <span class="absolute top-2.5 left-2.5 px-2.5 py-0.5 rounded-lg bg-perla/95 border border-bordeSuave text-[11px] font-bold text-bronce">${escapeHtml(p.sku)}</span>
+                                <div class="absolute top-2.5 right-2.5">${badge}</div>
+                            </div>
+                            <div class="p-4 flex-grow flex flex-col justify-between gap-3">
+                                <div>
+                                    <span class="text-[10px] uppercase tracking-wider font-bold text-oroOscuro">${escapeHtml(p.categoria)}${p.subcategoria ? ' · ' + escapeHtml(p.subcategoria) : ''}</span>
+                                    <h3 class="font-serif text-xl font-bold text-cacao leading-snug mt-0.5">${escapeHtml(p.nombre)}</h3>
+                                    <p class="text-xs text-bronce/75 mt-1 line-clamp-2">${escapeHtml(variants)}</p>
+                                </div>
+                                <div class="pt-2.5 border-t border-arena flex items-center justify-between gap-2">
+                                    <span class="text-base font-bold text-cacao">$${Number(p.precio || 0).toFixed(2)}</span>
+                                    <div class="flex items-center gap-1">
+                                        <button type="button" onclick="adjustStock('${escapeAttr(p.id)}', -1)" class="w-7 h-7 rounded-lg bg-arena hover:bg-rubor/50 font-bold text-xs" title="Restar 1">-</button>
+                                        <button type="button" onclick="adjustStock('${escapeAttr(p.id)}', 1)" class="w-7 h-7 rounded-lg bg-arena hover:bg-oliva/30 font-bold text-xs" title="Sumar 1">+</button>
+                                        <button type="button" onclick="startEditProduct('${escapeAttr(p.id)}')" class="px-2.5 h-7 rounded-lg bg-oroClaro/30 hover:bg-oroClaro/50 text-cacao text-[11px] font-semibold">Editar</button>
+                                        <button type="button" onclick="openDeleteModal('${escapeAttr(p.id)}', '${escapeAttr(p.nombre)}')" class="px-2 h-7 rounded-lg bg-rubor/45 hover:bg-rubor text-cacao text-[11px] font-semibold" title="Eliminar">✕</button>
+                                    </div>
+                                </div>
+                            </div>
+                        </article>
+                    `;
+                }).join('');
+            } else {
+                tableBody.innerHTML = filtered.map(p => {
+                    const stock = Number(p.stock) || 0;
+                    const variants = p.tallas || p.aromas_o_variantes || 'Única';
+                    return `
+                        <tr class="hover:bg-marfil/60">
+                            <td class="py-3 px-4">
+                                <div class="font-bold text-cacao">${escapeHtml(p.nombre)}</div>
+                                <div class="text-[11px] text-bronce/70 font-semibold">${escapeHtml(p.sku)}</div>
+                            </td>
+                            <td class="py-3 px-3 text-xs text-bronce">${escapeHtml(p.categoria)}</td>
+                            <td class="py-3 px-3 text-xs text-bronce/80 max-w-[180px] truncate">${escapeHtml(variants)}</td>
+                            <td class="py-3 px-3 font-bold text-cacao">$${Number(p.precio || 0).toFixed(2)}</td>
+                            <td class="py-3 px-3 text-center">
+                                <div class="inline-flex items-center gap-1.5">
+                                    <button type="button" onclick="adjustStock('${escapeAttr(p.id)}', -1)" class="w-6 h-6 rounded bg-arena font-bold text-xs">-</button>
+                                    <span class="font-bold min-w-[20px]">${stock}</span>
+                                    <button type="button" onclick="adjustStock('${escapeAttr(p.id)}', 1)" class="w-6 h-6 rounded bg-arena font-bold text-xs">+</button>
+                                </div>
+                            </td>
+                            <td class="py-3 px-4 text-right whitespace-nowrap">
+                                <button type="button" onclick="startEditProduct('${escapeAttr(p.id)}')" class="px-2.5 py-1 rounded-lg bg-oroClaro/30 hover:bg-oroClaro/50 text-xs font-semibold mr-1">Editar</button>
+                                <button type="button" onclick="openDeleteModal('${escapeAttr(p.id)}', '${escapeAttr(p.nombre)}')" class="px-2.5 py-1 rounded-lg bg-rubor/50 hover:bg-rubor text-xs font-semibold">Borrar</button>
+                            </td>
+                        </tr>
+                    `;
+                }).join('');
+            }
+        }
+
+        function updateKPIs() {
+            const totalItems = products.length;
+            let totalUnits = 0;
+            let totalValue = 0;
+            let totalProfit = 0;
+            let lowStockCount = 0;
+
+            products.forEach(p => {
+                const qty = Number(p.stock) || 0;
+                const price = Number(p.precio) || 0;
+                const cost = Number(p.costo) || 0;
+
+                totalUnits += qty;
+                totalValue += qty * price;
+                if (cost > 0) {
+                    totalProfit += qty * (price - cost);
+                }
+                if (qty <= 3) {
+                    lowStockCount += 1;
+                }
+            });
+
+            document.getElementById('kpiTotalItems').textContent = totalItems;
+            document.getElementById('kpiTotalUnits').textContent = totalUnits;
+            document.getElementById('kpiTotalValue').textContent = `$${totalValue.toFixed(2)}`;
+            document.getElementById('kpiProfitEstimate').textContent = `Ganancia est.: $${totalProfit.toFixed(2)}`;
+            document.getElementById('kpiLowStock').textContent = lowStockCount;
+        }
+
+        function exportJSON() {
+            const blob = new Blob([JSON.stringify(products, null, 2)], { type: 'application/json;charset=utf-8' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `inventario_tatika_${new Date().toISOString().slice(0, 10)}.json`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Respaldo JSON descargado');
+        }
+
+        function exportCSV() {
+            const headers = ['id', 'sku', 'nombre', 'categoria', 'subcategoria', 'estado', 'precio', 'costo', 'stock', 'tallas', 'aromas_o_variantes', 'notas'];
+            const rows = [headers.join(',')];
+            products.forEach(p => {
+                const line = headers.map(h => {
+                    const val = String(p[h] ?? '').replace(/"/g, '""');
+                    return `"${val}"`;
+                }).join(',');
+                rows.push(line);
+            });
+            const blob = new Blob([rows.join('\n')], { type: 'text/csv;charset=utf-8;' });
+            const url = URL.createObjectURL(blob);
+            const a = document.createElement('a');
+            a.href = url;
+            a.download = `inventario_tatika_${new Date().toISOString().slice(0, 10)}.csv`;
+            a.click();
+            URL.revokeObjectURL(url);
+            showToast('Inventario CSV exportado');
+        }
+
+        async function importJSON(event) {
+            const file = event.target.files?.[0];
+            if (!file) return;
+            try {
+                const text = await file.text();
+                const parsed = JSON.parse(text);
+                if (!Array.isArray(parsed)) throw new Error('Formato inválido');
+
+                const normalized = parsed.map((row, i) => normalizeProductRow({
+                    ...row,
+                    id: row.id || `tatika-imp-${Date.now()}-${i}`,
+                    actualizado_en: row.actualizado_en || new Date().toISOString()
+                }));
+
+                products = normalized;
+                saveLocalProducts(products);
+                renderInventory();
+                updateKPIs();
+
+                if (sb && normalized.length) {
+                    await sb.from(SUPABASE_TABLE).upsert(normalized, { onConflict: 'id' });
+                }
+                showToast(`Importados ${normalized.length} artículos`);
+            } catch (err) {
+                showToast('No se pudo importar el archivo JSON', true);
+            }
+            event.target.value = '';
+        }
+
+        async function restoreSampleData() {
+            const now = Date.now();
+            const samples = [
+                normalizeProductRow({
+                    id: 'tatika-sample-1',
+                    sku: 'BL-001',
+                    nombre: 'Blusa satinada marfil',
+                    categoria: 'Ropa',
+                    subcategoria: 'Blusas',
+                    estado: 'Nuevo ingreso',
+                    precio: 24.00,
+                    costo: 12.00,
+                    stock: 8,
+                    tallas: 'S, M, L',
+                    aromas_o_variantes: 'S, M, L',
+                    desglose_stock: { S: 3, M: 3, L: 2, XL: 0 },
+                    imagen_url: '',
+                    notas: 'Caída fluida, ideal para combinar con pantalón o falda.',
+                    actualizado_en: new Date(now).toISOString()
+                }),
+                normalizeProductRow({
+                    id: 'tatika-sample-2',
+                    sku: 'AC-001',
+                    nombre: 'Set de argollas doradas',
+                    categoria: 'Accesorios',
+                    subcategoria: 'Aretes',
+                    estado: 'Disponible',
+                    precio: 14.50,
+                    costo: 6.50,
+                    stock: 6,
+                    tallas: 'Única',
+                    aromas_o_variantes: 'Única',
+                    desglose_stock: { 'Única': 6 },
+                    imagen_url: '',
+                    notas: 'Acabado dorado antialérgico ligero.',
+                    actualizado_en: new Date(now - 1000).toISOString()
+                }),
+                normalizeProductRow({
+                    id: 'tatika-sample-3',
+                    sku: 'MQ-001',
+                    nombre: 'Labial terciopelo palo de rosa',
+                    categoria: 'Maquillaje',
+                    subcategoria: 'Labiales',
+                    estado: 'Pocas unidades',
+                    precio: 12.00,
+                    costo: 5.50,
+                    stock: 3,
+                    tallas: 'Única',
+                    aromas_o_variantes: 'Palo de Rosa',
+                    desglose_stock: { 'Palo de Rosa': 3 },
+                    imagen_url: '',
+                    notas: 'Acabado mate suave de larga duración.',
+                    actualizado_en: new Date(now - 2000).toISOString()
+                })
+            ];
+
+            products = samples;
+            saveLocalProducts(products);
+            renderInventory();
+            updateKPIs();
+
+            if (sb) {
+                const { error } = await sb.from(SUPABASE_TABLE).upsert(samples, { onConflict: 'id' });
+                if (!error) {
+                    setSupabaseBadge('connected', `Supabase (${products.length})`);
+                }
+            }
+            showToast('Ejemplos cargados en el inventario');
+        }
+
+        function escapeHtml(str) {
+            return String(str ?? '').replace(/[&<>"']/g, c => ({
+                '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;'
+            }[c]));
+        }
+
+        function escapeAttr(str) {
+            return escapeHtml(str);
+        }
+
+        function entrar() {
+            document.getElementById('loginOverlay').classList.add('hidden');
+            syncFromSupabase(true);
+        }
+
+        async function iniciarSesion(event) {
+            event.preventDefault();
+            const msg = document.getElementById('loginError');
+            if (!sb) { msg.textContent = 'Sin conexión con Supabase.'; return; }
+            const { error } = await sb.auth.signInWithPassword({
+                email: document.getElementById('loginEmail').value.trim(),
+                password: document.getElementById('loginPass').value
+            });
+            if (error) { msg.textContent = 'No se pudo entrar. Revisa correo, contraseña e internet.'; return; }
+            msg.textContent = '';
+            document.getElementById('loginPass').value = '';
+            entrar();
+        }
+
+        async function cerrarSesion() {
+            if (sb) await sb.auth.signOut();
+            location.reload();
+        }
+
+        document.getElementById('confirmDeleteBtn').addEventListener('click', confirmDeleteAction);
+
+        window.addEventListener('DOMContentLoaded', () => {
+            applySavedLogo();
+            setupDropZone();
+            handleCategoryChange();
+            products = loadLocalProducts();
+            renderInventory();
+            updateKPIs();
+            initSupabaseClient();
+            if (sb) sb.auth.getSession().then(({ data }) => { if (data.session) entrar(); });
+        });
+    </script>
+</body>
+</html>
