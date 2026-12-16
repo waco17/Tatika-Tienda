@@ -1,0 +1,130 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+<title>TATIKA · Ventas</title>
+<script src="https://cdn.jsdelivr.net/npm/@supabase/supabase-js@2"></script>
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:system-ui,sans-serif;background:#f6efe6;color:#3d2d1a}
+main{max-width:720px;margin:auto;padding:16px}h1{font-family:Georgia,serif;margin:8px 0}
+.card{background:#fbf8f3;border:1px solid #e4d8c4;border-radius:16px;padding:16px;margin-bottom:14px}
+label{display:block;font-size:13px;font-weight:600;margin:10px 0 4px}
+input,select,button{width:100%;padding:11px;border-radius:10px;border:1px solid #d8c9b0;font-size:16px;background:#fff;color:inherit}
+button{background:#5b4324;color:#fff;font-weight:700;cursor:pointer;margin-top:12px}
+a{color:#5b4324}.two{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.row{display:flex;justify-content:space-between;gap:10px;padding:8px 0;border-bottom:1px solid #eee3d2;font-size:14px}
+.row button{width:auto;margin:0;padding:4px 10px;font-size:12px;background:#fff;color:#a33}
+</style></head><body><main>
+<p><a href="inventario_tatika.html">← Inventario</a></p>
+<h1>Registro de ventas</h1>
+<div id="aviso" class="card">Cargando…</div>
+<div id="app" hidden>
+<form id="form" class="card">
+  <label>Artículo</label><select id="prod" required></select>
+  <div class="two"><div><label>Talla / variante</label><select id="vari" required></select></div>
+  <div><label>Cantidad</label><input id="cant" type="number" min="1" value="1" required></div></div>
+  <label>Precio por unidad ($)</label><input id="precio" type="number" step="0.01" min="0" required>
+  <div class="two"><div><label>Método de pago</label><select id="metodo">
+    <option>Dólares efectivo</option><option>Bolívares - Pago móvil</option><option>Bolívares - Efectivo</option>
+    <option>Bolívares - Punto de venta</option><option>Binance (USDT)</option><option>Otro</option></select></div>
+  <div><label>Canal</label><select id="canal"><option>Tienda física</option><option>Digital</option></select></div></div>
+  <div id="tasaBox" hidden><label>Tasa (Bs por 1 $)</label><input id="tasa" type="number" step="0.0001" min="0.0001"></div>
+  <label>Nota (cliente, referencia…)</label><input id="nota">
+  <p id="total" style="font-size:20px;font-weight:700"></p>
+  <button id="guardar">Registrar venta</button>
+</form>
+<div class="card">
+  <select id="periodo"><option value="hoy">Hoy</option><option value="mes" selected>Este mes</option><option value="todo">Todo</option></select>
+  <div id="resumen"></div>
+  <button type="button" id="csv">Descargar CSV</button>
+</div>
+<div class="card" id="lista"></div>
+</div></main>
+<script>
+const sb = window.supabase.createClient('https://oddpffjoovvlqnwwiauw.supabase.co', 'sb_publishable_Vc-lbZJE3emsCYNjD0HucA_4ZqKPIx4');
+const $ = id => document.getElementById(id);
+const esc = s => String(s ?? '').replace(/[&<>"']/g, m => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[m]));
+const usd = n => '$' + Number(n || 0).toFixed(2);
+const bs = n => 'Bs ' + Number(n || 0).toLocaleString('es-VE', {maximumFractionDigits: 2});
+let productos = [], ventas = [];
+const actual = () => productos.find(p => p.id === $('prod').value);
+const enBs = () => $('metodo').value.startsWith('Bolívares');
+
+async function cargarProductos(elegido) {
+  const { data, error } = await sb.from('productos_tatika').select('*').gt('stock', 0).order('nombre');
+  if (error) return alert(error.message);
+  productos = data;
+  $('prod').innerHTML = '<option value="">Elegir…</option>' + data.map(p => `<option value="${esc(p.id)}">${esc(p.sku)} · ${esc(p.nombre)} (${p.stock})</option>`).join('');
+  if (elegido && data.some(p => p.id === elegido)) $('prod').value = elegido;
+  elegirProducto();
+}
+function elegirProducto() {
+  const p = actual();
+  let d = p ? Object.entries(p.desglose_stock || {}) : [];
+  if (p && !d.length) d = [['Única', p.stock]];
+  $('vari').innerHTML = d.filter(([, n]) => n > 0).map(([k, n]) => `<option value="${esc(k)}">${esc(k)} (${n})</option>`).join('');
+  $('precio').value = p ? (p.precio_oferta > 0 && Number(p.precio_oferta) < Number(p.precio) ? p.precio_oferta : p.precio) : '';
+  total();
+}
+function total() {
+  const t = Number($('precio').value) * Number($('cant').value);
+  $('tasaBox').hidden = !enBs();
+  $('tasa').required = enBs();
+  $('total').textContent = 'Total: ' + usd(t) + (enBs() && $('tasa').value ? ' = ' + bs(t * $('tasa').value) : '');
+}
+async function cargarVentas() {
+  let q = sb.from('ventas_tatika').select('*').order('fecha', { ascending: false });
+  const d = new Date(); d.setHours(0, 0, 0, 0);
+  if ($('periodo').value === 'mes') d.setDate(1);
+  if ($('periodo').value !== 'todo') q = q.gte('fecha', d.toISOString());
+  const { data, error } = await q;
+  if (error) { $('resumen').textContent = 'Error: ' + error.message; return; }
+  ventas = data;
+  const suma = (l, c) => l.reduce((t, v) => t + Number(v[c] || 0), 0);
+  const grupo = c => [...new Set(data.map(v => v[c]))].map(k => {
+    const l = data.filter(v => v[c] === k), b = suma(l, 'total_bs');
+    return `<div class="row"><span>${esc(k)}</span><b>${usd(suma(l, 'total_usd'))}${b ? ' · ' + bs(b) : ''}</b></div>`;
+  }).join('');
+  $('resumen').innerHTML = `<h2>${usd(suma(data, 'total_usd'))}</h2><div>${suma(data, 'cantidad')} artículos · ganancia estimada ${usd(suma(data, 'total_usd') - suma(data, 'costo_usd'))}</div>
+    <label>Por método de pago</label>${grupo('metodo')}<label>Por canal</label>${grupo('canal')}`;
+  $('lista').innerHTML = data.map(v => `<div class="row"><span><b>${esc(v.nombre)}</b> (${esc(v.variante)}) x${v.cantidad}<br>
+    <small>${new Date(v.fecha).toLocaleString('es-VE')} · ${esc(v.metodo)} · ${esc(v.canal)}${v.nota ? ' · ' + esc(v.nota) : ''}</small></span>
+    <span>${usd(v.total_usd)}<br><button type="button" data-id="${v.id}">Anular</button></span></div>`).join('') || 'Sin ventas en este período.';
+}
+$('prod').onchange = elegirProducto;
+['cant', 'precio', 'metodo', 'tasa'].forEach(i => $(i).oninput = total);
+$('periodo').onchange = cargarVentas;
+$('form').onsubmit = async e => {
+  e.preventDefault();
+  $('guardar').disabled = true;
+  const tasa = enBs() ? Number($('tasa').value) : null;
+  const { error } = await sb.rpc('registrar_venta', { p_id: $('prod').value, p_variante: $('vari').value,
+    p_cantidad: Number($('cant').value), p_precio: Number($('precio').value), p_metodo: $('metodo').value,
+    p_tasa: tasa, p_canal: $('canal').value, p_nota: $('nota').value.trim() });
+  $('guardar').disabled = false;
+  if (error) return alert('No se registró: ' + error.message);
+  try { if (tasa) localStorage.setItem('tatika_tasa', tasa); } catch (e) {}
+  $('cant').value = 1; $('nota').value = '';
+  alert('Venta registrada');
+  cargarProductos(); cargarVentas();
+};
+$('lista').onclick = async e => {
+  const id = e.target.dataset.id;
+  if (!id || !confirm('¿Anular esta venta y devolver las unidades al inventario?')) return;
+  const { error } = await sb.rpc('anular_venta', { p_venta: Number(id) });
+  if (error) return alert(error.message);
+  cargarProductos(); cargarVentas();
+};
+$('csv').onclick = () => {
+  const c = ['fecha','sku','nombre','variante','cantidad','precio_usd','total_usd','costo_usd','metodo','tasa_bs','total_bs','canal','nota'];
+  const celda = x => { let s = String(x ?? ''); if (/^[=+\-@]/.test(s)) s = "'" + s; return '"' + s.replace(/"/g, '""') + '"'; };
+  const filas = [c.join(';'), ...ventas.map(v => c.map(k => celda(k === 'fecha' ? new Date(v[k]).toLocaleString('es-VE') : v[k])).join(';'))];
+  const a = document.createElement('a');
+  a.href = URL.createObjectURL(new Blob(['\ufeff' + filas.join('\n')], { type: 'text/csv' }));
+  a.download = 'ventas_tatika.csv'; a.click();
+};
+sb.auth.getSession().then(({ data }) => {
+  if (!data.session) { $('aviso').innerHTML = 'Primero <a href="inventario_tatika.html">inicia sesión en el inventario</a> y vuelve aquí.'; return; }
+  $('aviso').hidden = true; $('app').hidden = false;
+  try { $('tasa').value = localStorage.getItem('tatika_tasa') || ''; } catch (e) {}
+  cargarProductos(new URLSearchParams(location.search).get('p')); cargarVentas();
+});
+</script></body></html>
